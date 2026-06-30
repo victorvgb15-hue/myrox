@@ -9,7 +9,7 @@ window.MX = window.MX || {};
   const TABS = [
     { key: "eventos", label: "Eventos", icon: () => MX.ui.icons.pin, Comp: () => MX.Eventos },
     { key: "comunidad", label: "Comunidad", icon: () => MX.ui.icons.users, Comp: () => MX.Comunidad },
-    { key: "ranking", label: "Ranking", icon: () => MX.ui.icons.trophy, Comp: () => MX.Ranking },
+    { key: "ranking", label: "Ranking", headerTitle: "Tu rendimiento", icon: () => MX.ui.icons.trophy, Comp: () => MX.Ranking },
     { key: "planes", label: "Planes", icon: () => MX.ui.icons.plan, Comp: () => MX.Planes },
     { key: "logros", label: "Logros", icon: () => MX.ui.icons.medal, Comp: () => MX.Logros },
   ];
@@ -83,7 +83,7 @@ window.MX = window.MX || {};
 
     return (
       <div className="app-frame h-[100dvh] flex flex-col">
-        <Header title={tab.label} activeKey={active} />
+        <Header title={tab.headerTitle || tab.label} activeKey={active} />
         <main className="flex-1 overflow-y-auto no-scrollbar">
           {ActiveComp ? <ActiveComp /> : null}
         </main>

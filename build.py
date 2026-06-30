@@ -18,6 +18,7 @@ MODULES = [
     "src/components/ui.jsx",
     "src/tabs/Eventos.jsx",
     "src/tabs/Comunidad.jsx",
+    "src/tabs/Ranking.jsx",
     "src/tabs/stubs.jsx",
     "src/components/AppShell.jsx",
     "src/main.jsx",

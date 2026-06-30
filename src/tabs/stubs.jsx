@@ -20,16 +20,6 @@ window.MX = window.MX || {};
     );
   }
 
-  MX.Ranking = function Ranking() {
-    return (
-      <Stub
-        icon={MX.ui.icons.trophy}
-        title="Tu rendimiento"
-        blurb="Perfil de atleta con radar de 6 atributos, ligas semanales, streak y rankings filtrables."
-      />
-    );
-  };
-
   MX.Planes = function Planes() {
     return (
       <Stub

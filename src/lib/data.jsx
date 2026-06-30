@@ -380,3 +380,112 @@ window.MX = window.MX || {};
     { key: "grupos", label: "Grupos" },
   ];
 })(window.MX);
+
+
+/* ===== Ranking / "Tu rendimiento" data ===== */
+(function (MX) {
+  MX.ATHLETE = {
+    name: "Marc Roig",
+    category: "Open M",
+    city: "Barcelona",
+    league: "Oro",
+    overall: 76,
+    // 0-99 per attribute (radar + bars)
+    attrs: { run: 82, fue: 71, res: 88, tec: 64, pac: 79, pot: 73 },
+    feats: ["Mejor pacing", "Sub 60"],
+    featsTotal: 3,
+    streak: 12,
+    leagueProgress: 0.35,
+    ovrToNext: 9,
+    nextLeague: "Platino",
+  };
+
+  // Radar axis order (matches attrs keys).
+  MX.RADAR_AXES = [
+    { key: "run", label: "Running" },
+    { key: "fue", label: "Fuerza" },
+    { key: "res", label: "Resistencia" },
+    { key: "tec", label: "Técnica" },
+    { key: "pac", label: "Pacing" },
+    { key: "pot", label: "Potencia" },
+  ];
+
+  // Ranking filter selectors.
+  MX.RANK_FILTERS = {
+    gender: {
+      label: "Género",
+      default: "all",
+      options: [
+        { key: "all", label: "Todos" },
+        { key: "m", label: "Masculino" },
+        { key: "f", label: "Femenino" },
+      ],
+    },
+    category: {
+      label: "Categoría",
+      default: "all",
+      options: [
+        { key: "all", label: "Todos" },
+        { key: "open", label: "Open" },
+        { key: "pro", label: "Pro" },
+      ],
+    },
+    scope: {
+      label: "Ámbito",
+      default: "es",
+      options: [
+        { key: "local", label: "Local" },
+        { key: "es", label: "España" },
+        { key: "global", label: "Global" },
+      ],
+    },
+  };
+
+  // Badge styles for ranking rows.
+  MX.RANK_BADGES = {
+    SUB60: { label: "SUB60", bg: "#E24B4A" },
+    SUB70: { label: "SUB70", bg: "#DB2777" },
+    SUB80: { label: "SUB80", bg: "#06B6D4" },
+    SUB90: { label: "SUB90", bg: "#0EA5E9" },
+    WC: { label: "WC", bg: "#185FA5" },
+    MAJOR: { label: "MAJOR", bg: "#1D9E75" },
+  };
+
+  MX.RANKING = [
+    { pos: 1, name: "Carla Vidal", city: "Madrid", time: "1h 02'", delta: 0, badges: ["SUB60", "WC"] },
+    { pos: 2, name: "Pol Vega", city: "Barcelona", time: "1h 04'", delta: 2, badges: ["WC"] },
+    { pos: 3, name: "Marc Soler", city: "Valencia", time: "1h 08'", delta: -1, badges: ["SUB80"] },
+    { pos: 4, name: "Eva Ruiz", city: "Bilbao", time: "1h 10'", delta: 1, badges: ["WC"] },
+    { pos: 5, name: "Andrés Lomas", city: "Sevilla", time: "1h 11'", delta: 0, badges: [] },
+    { pos: 6, name: "Núria Camps", city: "Girona", time: "1h 13'", delta: 3, badges: ["SUB80"] },
+  ];
+
+  MX.RANKING_USER = {
+    pos: 24,
+    name: "Marc Roig",
+    city: "Barcelona",
+    time: "1h 08' 34\"",
+    delta: 2,
+    badges: ["SUB80", "MAJOR"],
+    you: true,
+  };
+
+  MX.CHALLENGES = {
+    daily: {
+      title: "Reto diario",
+      isNew: true,
+      desc: "3 × 400 m a tu pace medio (sub 2'05\"/km)",
+      done: 2,
+      total: 3,
+      label: "2 / 3 completado",
+    },
+    weekly: {
+      title: "Reto semanal · 8 atletas",
+      rank: "#3",
+      desc: "Suma 40 km de rodaje a ritmo Z2 esta semana",
+      current: 19.2,
+      total: 40,
+      label: "19,2 / 40 km",
+    },
+  };
+})(window.MX);
