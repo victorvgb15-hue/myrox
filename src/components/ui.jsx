@@ -250,6 +250,21 @@ window.MX = window.MX || {};
         <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
       </>
     ),
+    lock: I(
+      <>
+        <rect x="4" y="11" width="16" height="9" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </>
+    ),
+    chevronDown: I(<path d="m6 9 6 6 6-6" />),
+    play: I(<path d="M7 4v16l13-8z" />, { fill: "currentColor" }),
+    download: I(
+      <>
+        <path d="M12 3v12" />
+        <path d="m7 12 5 5 5-5" />
+        <path d="M5 21h14" />
+      </>
+    ),
   };
 
   // ---- Type badge pill ----

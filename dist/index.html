@@ -716,6 +716,162 @@ window.MX = window.MX || {};
   };
 })(window.MX);
 
+
+/* ===== Planes data ===== */
+(function (MX) {
+  const photo = (q, i = 1) =>
+    `https://loremflickr.com/600/400/${encodeURIComponent(q)}?lock=${i}`;
+
+  MX.SESSION_TYPES = {
+    running: { label: "Running", color: "#185FA5" },
+    fuerza: { label: "Fuerza", color: "#1D9E75" },
+    simulacro: { label: "Simulacro", color: "#BA7517" },
+    descanso: { label: "Descanso", color: "#4B5563" },
+  };
+
+  MX.PLAN = {
+    block: "Bajar de 80'",
+    week: 5,
+    totalWeeks: 12,
+    daysToRace: 38,
+    streak: 12,
+    hrAvg: 148,
+    volumeKm: 42,
+    phases: [
+      { name: "Base", from: 1, to: 4 },
+      { name: "Construcción", from: 5, to: 8 },
+      { name: "Específica", from: 9, to: 11 },
+      { name: "Tapering", from: 12, to: 12 },
+    ],
+    days: [
+      { d: "L", type: "running", title: "Rodaje Z2 8 km", done: true },
+      { d: "M", type: "fuerza", title: "Fuerza tren inferior", done: true },
+      { d: "X", type: "running", title: "Series 6×800 m", done: true },
+      { d: "J", type: "descanso", title: "Descanso / movilidad", done: false },
+      { d: "V", type: "fuerza", title: "Fuerza full body", done: false },
+      { d: "S", type: "simulacro", title: "Simulacro 4 estaciones", done: false },
+      { d: "D", type: "descanso", title: "Descanso activo", done: false },
+    ],
+  };
+
+  MX.STATIONS = [
+    { name: "Ski Erg", tip: "Tira con el core y la cadera, no solo brazos.", image: photo("rowing,gym", 61) },
+    { name: "Sled Push", tip: "Brazos extendidos y pasos cortos y potentes.", image: photo("sled,gym", 62) },
+    { name: "Sled Pull", tip: "Siéntate en la cadera y tira con todo el cuerpo.", image: photo("gym,strength", 63) },
+    { name: "Burpee Broad Jumps", tip: "Salto largo y aterrizaje suave para ahorrar piernas.", image: photo("burpee,fitness", 64) },
+    { name: "Row Erg", tip: "Ratio 1:2 — empuje de piernas rápido, recuperación lenta.", image: photo("rowing,machine", 65) },
+    { name: "Farmer Carry", tip: "Hombros atrás y core firme, pasos rápidos.", image: photo("kettlebell,gym", 66) },
+    { name: "Sandbag Lunges", tip: "Saco alto en la espalda y rodilla al suelo controlada.", image: photo("lunges,gym", 67) },
+    { name: "Wall Balls", tip: "Usa las piernas para impulsar y respira en cada lanzamiento.", image: photo("wallball,crossfit", 68) },
+  ];
+
+  MX.PREMIUM = {
+    price: "9,99€/mes",
+    features: ["Series, cargas y tiempos exactos", "Plan adaptado por IA cada semana", "Freeze de racha semanal", "Simulacros guiados"],
+  };
+})(window.MX);
+
+/* ===== Logros data (medallero + hazañas) ===== */
+(function (MX) {
+  // Medal categories (most → least exclusive). `m` = metal for Open races.
+  MX.MEDAL_CATEGORIES = [
+    {
+      key: "wc",
+      title: "World Championships",
+      color: "#BA7517",
+      shape: "star",
+      medals: [
+        { id: "wc-world", name: "World", unlocked: false },
+        { id: "wc-emea", name: "EMEA", unlocked: true },
+        { id: "wc-americas", name: "Americas", unlocked: false },
+        { id: "wc-apac", name: "APAC", unlocked: false },
+        { id: "wc-elite15", name: "Elite 15", unlocked: false },
+      ],
+    },
+    {
+      key: "majors",
+      title: "HYROX Majors",
+      color: "#BA7517",
+      shape: "shield",
+      medals: [
+        { id: "mj-hamburg", name: "Hamburg", unlocked: true },
+        { id: "mj-melbourne", name: "Melbourne", unlocked: false },
+        { id: "mj-phoenix", name: "Phoenix", unlocked: false },
+        { id: "mj-warsaw", name: "Warsaw", unlocked: false },
+        { id: "mj-nice", name: "Nice", unlocked: false },
+      ],
+    },
+    {
+      key: "es",
+      title: "Regionales España",
+      color: "#1D9E75",
+      shape: "circle",
+      medals: [
+        { id: "es-valencia", name: "Valencia", unlocked: true },
+        { id: "es-madrid", name: "Madrid", unlocked: true },
+        { id: "es-bilbao", name: "Bilbao", unlocked: true },
+        { id: "es-malaga", name: "Málaga", unlocked: false },
+        { id: "es-barcelona", name: "Barcelona", unlocked: true },
+        { id: "es-tenerife", name: "Tenerife", unlocked: false },
+      ],
+    },
+    {
+      key: "eu",
+      title: "Regionales Europa",
+      color: "#185FA5",
+      shape: "circle",
+      medals: [
+        { id: "eu-lisboa", name: "Lisboa", unlocked: true },
+        { id: "eu-nice", name: "Nice", unlocked: false },
+        { id: "eu-bordeaux", name: "Bordeaux", unlocked: false },
+        { id: "eu-paris", name: "Paris", unlocked: false },
+        { id: "eu-milan", name: "Milan", unlocked: false },
+        { id: "eu-rimini", name: "Rimini", unlocked: false },
+        { id: "eu-turin", name: "Turin", unlocked: false },
+      ],
+    },
+    {
+      key: "open",
+      title: "Open Races",
+      color: "#8B5CF6",
+      shape: "circle",
+      medals: [
+        { id: "op-1", name: "Tarragona", unlocked: true, m: "oro" },
+        { id: "op-2", name: "Zaragoza", unlocked: true, m: "plata" },
+        { id: "op-3", name: "Sevilla", unlocked: true, m: "bronce" },
+        { id: "op-4", name: "Vigo", unlocked: false, m: "bronce" },
+        { id: "op-5", name: "Oporto", unlocked: false, m: "bronce" },
+        { id: "op-6", name: "Lyon", unlocked: false, m: "bronce" },
+      ],
+    },
+  ];
+
+  MX.METAL_COLORS = { oro: "#BA7517", plata: "#9CA3AF", bronce: "#A65A2E" };
+
+  MX.FEATS = [
+    { id: "f1", name: "Primer HYROX", unlocked: true },
+    { id: "f2", name: "Sub-90", unlocked: true },
+    { id: "f3", name: "Sub-70", unlocked: false, progress: { current: "1h 08'", target: "1h 00'" } },
+    { id: "f4", name: "Sub-60", unlocked: false, progress: { current: "1h 08'", target: "1h 00'" } },
+    { id: "f5", name: "Clasificación Mundial", unlocked: false },
+    { id: "f6", name: "Finisher Mundial", unlocked: false },
+    { id: "f7", name: "Podio Mundial AG", unlocked: false },
+    { id: "f8", name: "Elite 15", unlocked: false },
+    { id: "f9", name: "Ganador Major", unlocked: false },
+    { id: "f10", name: "Podio Mundial Elite", unlocked: false },
+    { id: "f11", name: "Campeón Mundial Elite", unlocked: false },
+  ];
+
+  MX.SHARE_TAGLINE = "Un mismo camino · Distintos destinos · Un solo objetivo";
+
+  // Aggregate counters
+  MX.medalStats = function () {
+    const all = MX.MEDAL_CATEGORIES.flatMap((c) => c.medals);
+    const obtained = all.filter((m) => m.unlocked).length;
+    return { obtained, total: all.length };
+  };
+})(window.MX);
+
     </script>
 
     <!-- src/lib/storage.jsx -->
@@ -1048,6 +1204,21 @@ window.MX = window.MX || {};
       <>
         <path d="M12 20h9" />
         <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+      </>
+    ),
+    lock: I(
+      <>
+        <rect x="4" y="11" width="16" height="9" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </>
+    ),
+    chevronDown: I(<path d="m6 9 6 6 6-6" />),
+    play: I(<path d="M7 4v16l13-8z" />, { fill: "currentColor" }),
+    download: I(
+      <>
+        <path d="M12 3v12" />
+        <path d="m7 12 5 5 5-5" />
+        <path d="M5 21h14" />
       </>
     ),
   };
@@ -2189,47 +2360,602 @@ window.MX = window.MX || {};
 
     </script>
 
-    <!-- src/tabs/stubs.jsx -->
+    <!-- src/tabs/Planes.jsx -->
     <script type="text/babel" data-presets="react">
 /* global window */
-// Placeholder tabs for the upcoming iterations (Comunidad, Ranking, Planes, Logros).
+// PLANES tab: physical-profile onboarding (first time) + active AI plan,
+// phase progress, weekly grid, premium upsell and 8 station guides.
 window.MX = window.MX || {};
 
 (function (MX) {
-  function Stub({ icon: Icon, title, blurb }) {
+  const React = window.React;
+  const { useState } = React;
+
+  // ---- Onboarding (only when no profile) ----
+  function Field({ label, children }) {
     return (
-      <div className="px-6 pt-16 flex flex-col items-center text-center fade-up">
-        <div className="w-20 h-20 rounded-2xl bg-card border border-card-border flex items-center justify-center text-primary mb-5">
-          <Icon size={36} />
+      <label className="block">
+        <span className="text-[11px] text-gray-400 font-condensed font-semibold tracking-widest uppercase">
+          {label}
+        </span>
+        <div className="mt-1">{children}</div>
+      </label>
+    );
+  }
+
+  const inputCls =
+    "w-full px-3 py-2.5 rounded-xl bg-bg border border-card-border text-white font-sans outline-none focus:border-accent";
+
+  function Onboarding({ onDone }) {
+    const [form, setForm] = useState({
+      age: "",
+      weight: "",
+      height: "",
+      days: "3",
+      experience: "primero",
+      goal: "primer",
+      nextRace: "",
+    });
+    const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+    return (
+      <div className="p-4">
+        <div className="rounded-2xl bg-card border border-card-border p-5 fade-up">
+          <h2 className="font-condensed font-extrabold text-2xl tracking-wide uppercase">
+            Tu perfil físico
+          </h2>
+          <p className="text-gray-400 font-sans text-sm mt-1">
+            Lo usamos para generar tu plan con IA. Solo te lo pedimos una vez.
+          </p>
+
+          <div className="mt-4 grid grid-cols-3 gap-3">
+            <Field label="Edad">
+              <input className={inputCls} type="number" value={form.age} onChange={set("age")} placeholder="32" />
+            </Field>
+            <Field label="Peso (kg)">
+              <input className={inputCls} type="number" value={form.weight} onChange={set("weight")} placeholder="74" />
+            </Field>
+            <Field label="Altura (cm)">
+              <input className={inputCls} type="number" value={form.height} onChange={set("height")} placeholder="178" />
+            </Field>
+          </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <Field label="Días/semana">
+              <select className={inputCls} value={form.days} onChange={set("days")}>
+                {["2", "3", "4", "5", "6"].map((d) => (
+                  <option key={d} value={d}>{d} días</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Experiencia HYROX">
+              <select className={inputCls} value={form.experience} onChange={set("experience")}>
+                <option value="primero">Es mi primero</option>
+                <option value="1-3">1-3 carreras</option>
+                <option value="4+">4+ carreras</option>
+              </select>
+            </Field>
+          </div>
+
+          <div className="mt-3">
+            <Field label="Objetivo">
+              <select className={inputCls} value={form.goal} onChange={set("goal")}>
+                <option value="primer">Terminar mi primer HYROX</option>
+                <option value="bajar">Bajar de un tiempo concreto</option>
+                <option value="majors">Clasificar a Majors</option>
+              </select>
+            </Field>
+          </div>
+
+          <div className="mt-3">
+            <Field label="Próxima carrera (opcional)">
+              <input className={inputCls} value={form.nextRace} onChange={set("nextRace")} placeholder="HYROX Barcelona · Sep" />
+            </Field>
+          </div>
+
+          <MX.ui.Ripple
+            onClick={onDone}
+            className="mt-5 w-full py-3.5 rounded-2xl bg-accent font-condensed font-bold tracking-wide uppercase"
+          >
+            Generar mi plan
+          </MX.ui.Ripple>
         </div>
-        <h2 className="font-condensed font-extrabold text-3xl tracking-wide uppercase">
-          {title}
+      </div>
+    );
+  }
+
+  // ---- Active plan ----
+  function HeroCard({ plan }) {
+    return (
+      <div
+        className="m-4 rounded-3xl p-5 border border-card-border"
+        style={{ background: "linear-gradient(135deg, #5B2FB0, #185FA5)" }}
+      >
+        <div className="text-[11px] font-condensed font-semibold tracking-[0.25em] uppercase text-white/70">
+          Plan activo
+        </div>
+        <h2 className="font-condensed font-extrabold text-3xl tracking-wide uppercase leading-none mt-1">
+          {plan.block}
         </h2>
-        <p className="text-gray-400 font-sans mt-2 max-w-[280px]">{blurb}</p>
-        <span className="mt-5 px-3 py-1 rounded-full bg-card border border-card-border text-xs text-gray-400 font-condensed tracking-widest uppercase">
-          Próximamente
+        <div className="text-sm text-white/80 font-sans mt-1">
+          Semana {plan.week} de {plan.totalWeeks} · {plan.daysToRace} días para tu carrera
+        </div>
+        <div className="mt-4 grid grid-cols-3 gap-3">
+          {[
+            { label: "Racha", value: `${plan.streak} d` },
+            { label: "FC media", value: `${plan.hrAvg}` },
+            { label: "Volumen", value: `${plan.volumeKm} km` },
+          ].map((m) => (
+            <div key={m.label} className="rounded-xl bg-black/25 p-2.5 text-center">
+              <div className="font-condensed font-extrabold text-xl leading-none">{m.value}</div>
+              <div className="text-[10px] text-white/70 font-condensed tracking-widest uppercase mt-1">
+                {m.label}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  function PhaseBar({ plan }) {
+    return (
+      <div className="px-4">
+        <div className="flex gap-1">
+          {Array.from({ length: plan.totalWeeks }).map((_, i) => {
+            const w = i + 1;
+            const done = w <= plan.week;
+            return (
+              <div
+                key={w}
+                className={"flex-1 h-2 rounded-full " + (done ? "bg-accent" : "bg-card")}
+              />
+            );
+          })}
+        </div>
+        <div className="flex justify-between mt-2">
+          {plan.phases.map((p) => {
+            const active = plan.week >= p.from && plan.week <= p.to;
+            return (
+              <span
+                key={p.name}
+                className={
+                  "text-[10px] font-condensed font-bold tracking-wide uppercase " +
+                  (active ? "text-accent" : "text-gray-500")
+                }
+              >
+                {p.name}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  function WeekGrid({ plan }) {
+    return (
+      <div className="px-4 pt-5">
+        <h2 className="font-condensed font-bold text-gray-400 tracking-[0.2em] text-sm mb-3 uppercase">
+          Esta semana
+        </h2>
+        <div className="grid grid-cols-7 gap-1.5">
+          {plan.days.map((day, i) => {
+            const t = MX.SESSION_TYPES[day.type];
+            return (
+              <MX.ui.Ripple
+                key={i}
+                className="rounded-xl p-2 flex flex-col items-center gap-1.5 border"
+                style={{ background: t.color + "1F", borderColor: t.color + "55" }}
+              >
+                <span className="text-[11px] font-condensed font-bold text-gray-300">{day.d}</span>
+                <span
+                  className="w-6 h-6 rounded-full flex items-center justify-center"
+                  style={{ background: t.color }}
+                >
+                  {day.done ? (
+                    <MX.ui.icons.check size={14} />
+                  ) : (
+                    <span className="w-1.5 h-1.5 rounded-full bg-white/80" />
+                  )}
+                </span>
+              </MX.ui.Ripple>
+            );
+          })}
+        </div>
+        <div className="flex flex-wrap gap-3 mt-3">
+          {Object.values(MX.SESSION_TYPES).map((t) => (
+            <div key={t.label} className="flex items-center gap-1.5 text-xs text-gray-400">
+              <span className="w-2.5 h-2.5 rounded-full" style={{ background: t.color }} />
+              {t.label}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  function PremiumCard() {
+    const p = MX.PREMIUM;
+    return (
+      <div className="mx-4 mt-5 rounded-2xl p-5 border border-gold/40" style={{ background: "rgba(186,117,23,0.08)" }}>
+        <div className="flex items-center justify-between">
+          <h3 className="font-condensed font-extrabold text-xl tracking-wide uppercase text-gold">
+            Plan Premium
+          </h3>
+          <span className="font-condensed font-bold text-gold">{p.price}</span>
+        </div>
+        <ul className="mt-3 space-y-1.5">
+          {p.features.map((f) => (
+            <li key={f} className="flex items-center gap-2 text-sm text-gray-200 font-sans">
+              <MX.ui.icons.check size={15} className="text-gold" /> {f}
+            </li>
+          ))}
+        </ul>
+        <MX.ui.Ripple className="mt-4 w-full py-3 rounded-xl bg-gold text-white font-condensed font-bold tracking-wide uppercase">
+          Probar premium
+        </MX.ui.Ripple>
+      </div>
+    );
+  }
+
+  function StationCard({ station, i }) {
+    const [imgOk, setImgOk] = useState(true);
+    return (
+      <MX.ui.Ripple
+        as="div"
+        className="relative rounded-2xl overflow-hidden h-32 border border-card-border block"
+      >
+        {imgOk ? (
+          <img
+            src={station.image}
+            onError={() => setImgOk(false)}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-card to-bg" />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10" />
+        <div className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 border border-white/20 flex items-center justify-center">
+          <MX.ui.icons.play size={13} />
+        </div>
+        <div className="absolute bottom-0 left-0 right-0 p-3">
+          <div className="font-condensed font-bold tracking-wide uppercase text-sm leading-none">
+            {i + 1}. {station.name}
+          </div>
+          <div className="text-[11px] text-gray-300 font-sans mt-1 leading-tight">{station.tip}</div>
+        </div>
+      </MX.ui.Ripple>
+    );
+  }
+
+  MX.Planes = function Planes() {
+    const [done, setDone] = MX.useStored("plan_profile_done", false);
+    const plan = MX.PLAN;
+
+    if (!done) return <Onboarding onDone={() => setDone(true)} />;
+
+    return (
+      <div className="pb-4">
+        <HeroCard plan={plan} />
+        <PhaseBar plan={plan} />
+        <WeekGrid plan={plan} />
+        <PremiumCard />
+
+        <h2 className="px-4 pt-6 font-condensed font-bold text-gray-400 tracking-[0.2em] text-sm uppercase">
+          Las 8 estaciones
+        </h2>
+        <div className="px-4 pt-3 grid grid-cols-2 gap-3">
+          {MX.STATIONS.map((s, i) => (
+            <StationCard key={s.name} station={s} i={i} />
+          ))}
+        </div>
+      </div>
+    );
+  };
+})(window.MX);
+
+    </script>
+
+    <!-- src/tabs/Logros.jsx -->
+    <script type="text/babel" data-presets="react">
+/* global window */
+// LOGROS tab: collectible medal case (accordion), hazañas badges, and an
+// Instagram-style shareable card.
+window.MX = window.MX || {};
+
+(function (MX) {
+  const React = window.React;
+  const { useState } = React;
+
+  function iconFor(catKey) {
+    if (catKey === "wc") return MX.ui.icons.star;
+    if (catKey === "majors") return MX.ui.icons.trophy;
+    if (catKey === "open") return MX.ui.icons.medal;
+    return MX.ui.icons.pin; // regionals
+  }
+
+  // ---- Global counter ----
+  function CounterCard() {
+    const { obtained, total } = MX.medalStats();
+    const all = MX.MEDAL_CATEGORIES.flatMap((c) => c.medals);
+    const oro = all.filter((m) => m.unlocked && (!m.m || m.m === "oro")).length;
+    const plata = all.filter((m) => m.unlocked && m.m === "plata").length;
+    const bronce = all.filter((m) => m.unlocked && m.m === "bronce").length;
+    const Metal = ({ color, n, label }) => (
+      <div className="flex items-center gap-1.5">
+        <span className="w-3 h-3 rounded-full" style={{ background: color }} />
+        <span className="font-condensed font-bold">{n}</span>
+        <span className="text-[10px] text-gray-500 uppercase">{label}</span>
+      </div>
+    );
+    return (
+      <div className="m-4 rounded-2xl bg-card border border-card-border p-5">
+        <div className="flex items-end justify-between">
+          <div>
+            <div className="font-condensed font-extrabold text-4xl leading-none">
+              {obtained}
+              <span className="text-gray-500 text-2xl"> / {total}</span>
+            </div>
+            <div className="text-xs text-gray-400 tracking-widest uppercase mt-1">
+              Medallas obtenidas
+            </div>
+          </div>
+        </div>
+        <div className="flex gap-4 mt-4">
+          <Metal color="#BA7517" n={oro} label="Oro" />
+          <Metal color="#9CA3AF" n={plata} label="Plata" />
+          <Metal color="#A65A2E" n={bronce} label="Bronce" />
+        </div>
+      </div>
+    );
+  }
+
+  // ---- Medal pin ----
+  function MedalPin({ medal, category }) {
+    const unlocked = medal.unlocked;
+    const color = medal.m ? MX.METAL_COLORS[medal.m] : category.color;
+    const Icon = iconFor(category.key);
+    return (
+      <div className="flex flex-col items-center gap-1.5 w-full fade-up">
+        <div
+          className="w-16 h-16 rounded-full flex items-center justify-center"
+          style={
+            unlocked
+              ? {
+                  background: `radial-gradient(circle at 35% 28%, ${color}, ${color}99 60%, ${color}55)`,
+                  boxShadow: `0 0 14px ${color}55, inset 0 0 0 2px rgba(255,255,255,0.25)`,
+                  color: "#fff",
+                }
+              : { background: "#161616", border: "1px dashed #333", color: "#4B5563" }
+          }
+        >
+          {unlocked ? <Icon size={26} /> : <MX.ui.icons.lock size={20} />}
+        </div>
+        <span className="text-[10px] text-center text-gray-300 font-condensed font-semibold tracking-wide leading-tight w-full truncate">
+          {medal.name}
         </span>
       </div>
     );
   }
 
-  MX.Planes = function Planes() {
+  // ---- Accordion category ----
+  function Category({ cat, open, onToggle }) {
+    const got = cat.medals.filter((m) => m.unlocked).length;
     return (
-      <Stub
-        icon={MX.ui.icons.plan}
-        title="Planes"
-        blurb="Planes de entrenamiento personalizados con IA y guías técnicas de las 8 estaciones."
-      />
+      <div className="rounded-2xl bg-card border border-card-border overflow-hidden">
+        <MX.ui.Ripple
+          as="div"
+          onClick={onToggle}
+          className="w-full flex items-center gap-2 p-4 cursor-pointer block"
+        >
+          <span className="w-2.5 h-2.5 rounded-full" style={{ background: cat.color }} />
+          <span className="font-condensed font-bold tracking-wide uppercase">{cat.title}</span>
+          <span className="text-xs text-gray-500 ml-1 font-condensed font-bold">
+            {got}/{cat.medals.length}
+          </span>
+          <span className="ml-auto" style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 200ms" }}>
+            <MX.ui.icons.chevronDown size={18} className="text-gray-400" />
+          </span>
+        </MX.ui.Ripple>
+        {open && (
+          <div className="px-4 pb-4 grid grid-cols-4 gap-3">
+            {cat.medals.map((m) => (
+              <MedalPin key={m.id} medal={m} category={cat} />
+            ))}
+          </div>
+        )}
+      </div>
     );
-  };
+  }
+
+  // ---- Hazañas ----
+  function FeatBadge({ feat }) {
+    const u = feat.unlocked;
+    return (
+      <div
+        className="rounded-xl p-3 text-center fade-up"
+        style={
+          u
+            ? { border: "1px solid rgba(186,117,23,0.5)", background: "rgba(186,117,23,0.08)" }
+            : { border: "1px solid #2A2A2A", background: "#161616" }
+        }
+      >
+        <div
+          className="mx-auto w-11 h-11 flex items-center justify-center rounded-lg"
+          style={
+            u
+              ? { background: "linear-gradient(135deg,#BA7517,#E0A030)", color: "#fff" }
+              : { background: "#0D0D0D", color: "#4B5563" }
+          }
+        >
+          {u ? <MX.ui.icons.star size={22} /> : <MX.ui.icons.lock size={18} />}
+        </div>
+        <div className={"text-[11px] font-condensed font-bold uppercase mt-2 leading-tight " + (u ? "" : "text-gray-400")}>
+          {feat.name}
+        </div>
+        {!u && feat.progress && (
+          <div className="text-[10px] text-gray-500 font-sans mt-0.5">
+            {feat.progress.current} / {feat.progress.target}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // ---- Shareable card ----
+  function ShareSection() {
+    const [fmt, setFmt] = useState("post");
+    const a = MX.ATHLETE;
+    const recent = MX.MEDAL_CATEGORIES.flatMap((c) =>
+      c.medals.filter((m) => m.unlocked).map((m) => ({ m, cat: c }))
+    ).slice(0, 5);
+
+    const share = async () => {
+      const text = `Mi progreso en MyRox · ${a.name} · Overall ${a.overall}\n${MX.SHARE_TAGLINE}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "MyRox", text });
+        } catch (e) {
+          /* cancelled */
+        }
+      } else {
+        alert(text);
+      }
+    };
+
+    return (
+      <div className="px-4 pt-2">
+        <div className="flex gap-2 mb-3">
+          {[
+            { key: "post", label: "Post 1:1" },
+            { key: "story", label: "Stories 9:16" },
+          ].map((o) => {
+            const on = fmt === o.key;
+            return (
+              <MX.ui.Ripple
+                key={o.key}
+                onClick={() => setFmt(o.key)}
+                className={
+                  "flex-1 py-2 rounded-xl font-condensed font-bold text-sm tracking-wide uppercase " +
+                  (on ? "bg-accent text-white" : "bg-card text-gray-400 border border-card-border")
+                }
+              >
+                {o.label}
+              </MX.ui.Ripple>
+            );
+          })}
+        </div>
+
+        <div
+          className="mx-auto w-full rounded-2xl overflow-hidden border border-card-border p-5 flex flex-col"
+          style={{
+            aspectRatio: fmt === "post" ? "1 / 1" : "9 / 16",
+            background: "linear-gradient(160deg, #1b1140 0%, #0d0d0d 70%)",
+          }}
+        >
+          <div className="flex items-center gap-2">
+            <MX.ui.Logo size={24} />
+            <span className="font-condensed font-bold tracking-[0.3em] text-sm uppercase">MyRox</span>
+          </div>
+
+          <div className="flex items-center gap-3 mt-5">
+            <MX.ui.Avatar name={a.name} color="#185FA5" size={56} />
+            <div>
+              <div className="font-condensed font-extrabold text-2xl tracking-wide uppercase leading-none">
+                {a.name}
+              </div>
+              <div className="text-xs text-gray-400 uppercase tracking-widest">
+                {a.category} · {a.city}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 mt-5">
+            {[
+              { v: MX.RANKING_USER.time, l: "Mejor" },
+              { v: "12", l: "Carreras" },
+              { v: a.overall, l: "Overall" },
+            ].map((x) => (
+              <div key={x.l} className="rounded-xl bg-black/30 p-2.5 text-center">
+                <div className="font-condensed font-extrabold text-lg leading-none">{x.v}</div>
+                <div className="text-[10px] text-gray-400 uppercase tracking-widest mt-1">{x.l}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex gap-2 mt-5">
+            {recent.map(({ m, cat }) => (
+              <div
+                key={m.id}
+                className="w-9 h-9 rounded-full flex items-center justify-center"
+                style={{
+                  background: `radial-gradient(circle at 35% 28%, ${
+                    m.m ? MX.METAL_COLORS[m.m] : cat.color
+                  }, ${(m.m ? MX.METAL_COLORS[m.m] : cat.color) + "66"})`,
+                }}
+              >
+                {React.createElement(iconFor(cat.key), { size: 16 })}
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-auto pt-5 text-center">
+            <p className="font-condensed font-semibold tracking-wide text-xs text-gray-300 uppercase">
+              {MX.SHARE_TAGLINE}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex gap-3 mt-3">
+          <MX.ui.Ripple
+            onClick={() => alert("Exportar PNG: disponible al pasar a la app nativa.")}
+            className="flex-1 py-3 rounded-xl bg-card border border-card-border font-condensed font-bold tracking-wide uppercase flex items-center justify-center gap-2"
+          >
+            <MX.ui.icons.download size={18} /> PNG
+          </MX.ui.Ripple>
+          <MX.ui.Ripple
+            onClick={share}
+            className="flex-1 py-3 rounded-xl bg-accent font-condensed font-bold tracking-wide uppercase flex items-center justify-center gap-2"
+          >
+            <MX.ui.icons.share size={18} /> Compartir
+          </MX.ui.Ripple>
+        </div>
+      </div>
+    );
+  }
 
   MX.Logros = function Logros() {
+    const [openKey, setOpenKey] = useState("wc");
     return (
-      <Stub
-        icon={MX.ui.icons.medal}
-        title="Logros"
-        blurb="El medallero coleccionable: medallas por ciudad, hazañas y tarjeta compartible."
-      />
+      <div className="pb-6">
+        <CounterCard />
+
+        <div className="px-4 flex flex-col gap-3">
+          {MX.MEDAL_CATEGORIES.map((cat) => (
+            <Category
+              key={cat.key}
+              cat={cat}
+              open={openKey === cat.key}
+              onToggle={() => setOpenKey((k) => (k === cat.key ? null : cat.key))}
+            />
+          ))}
+        </div>
+
+        <h2 className="px-4 pt-6 font-condensed font-bold text-gray-400 tracking-[0.2em] text-sm uppercase">
+          Hazañas
+        </h2>
+        <div className="px-4 pt-3 grid grid-cols-3 gap-3">
+          {MX.FEATS.map((f) => (
+            <FeatBadge key={f.id} feat={f} />
+          ))}
+        </div>
+
+        <h2 className="px-4 pt-6 pb-1 font-condensed font-bold text-gray-400 tracking-[0.2em] text-sm uppercase">
+          Comparte tu progreso
+        </h2>
+        <ShareSection />
+      </div>
     );
   };
 })(window.MX);

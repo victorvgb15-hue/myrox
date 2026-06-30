@@ -489,3 +489,159 @@ window.MX = window.MX || {};
     },
   };
 })(window.MX);
+
+
+/* ===== Planes data ===== */
+(function (MX) {
+  const photo = (q, i = 1) =>
+    `https://loremflickr.com/600/400/${encodeURIComponent(q)}?lock=${i}`;
+
+  MX.SESSION_TYPES = {
+    running: { label: "Running", color: "#185FA5" },
+    fuerza: { label: "Fuerza", color: "#1D9E75" },
+    simulacro: { label: "Simulacro", color: "#BA7517" },
+    descanso: { label: "Descanso", color: "#4B5563" },
+  };
+
+  MX.PLAN = {
+    block: "Bajar de 80'",
+    week: 5,
+    totalWeeks: 12,
+    daysToRace: 38,
+    streak: 12,
+    hrAvg: 148,
+    volumeKm: 42,
+    phases: [
+      { name: "Base", from: 1, to: 4 },
+      { name: "Construcción", from: 5, to: 8 },
+      { name: "Específica", from: 9, to: 11 },
+      { name: "Tapering", from: 12, to: 12 },
+    ],
+    days: [
+      { d: "L", type: "running", title: "Rodaje Z2 8 km", done: true },
+      { d: "M", type: "fuerza", title: "Fuerza tren inferior", done: true },
+      { d: "X", type: "running", title: "Series 6×800 m", done: true },
+      { d: "J", type: "descanso", title: "Descanso / movilidad", done: false },
+      { d: "V", type: "fuerza", title: "Fuerza full body", done: false },
+      { d: "S", type: "simulacro", title: "Simulacro 4 estaciones", done: false },
+      { d: "D", type: "descanso", title: "Descanso activo", done: false },
+    ],
+  };
+
+  MX.STATIONS = [
+    { name: "Ski Erg", tip: "Tira con el core y la cadera, no solo brazos.", image: photo("rowing,gym", 61) },
+    { name: "Sled Push", tip: "Brazos extendidos y pasos cortos y potentes.", image: photo("sled,gym", 62) },
+    { name: "Sled Pull", tip: "Siéntate en la cadera y tira con todo el cuerpo.", image: photo("gym,strength", 63) },
+    { name: "Burpee Broad Jumps", tip: "Salto largo y aterrizaje suave para ahorrar piernas.", image: photo("burpee,fitness", 64) },
+    { name: "Row Erg", tip: "Ratio 1:2 — empuje de piernas rápido, recuperación lenta.", image: photo("rowing,machine", 65) },
+    { name: "Farmer Carry", tip: "Hombros atrás y core firme, pasos rápidos.", image: photo("kettlebell,gym", 66) },
+    { name: "Sandbag Lunges", tip: "Saco alto en la espalda y rodilla al suelo controlada.", image: photo("lunges,gym", 67) },
+    { name: "Wall Balls", tip: "Usa las piernas para impulsar y respira en cada lanzamiento.", image: photo("wallball,crossfit", 68) },
+  ];
+
+  MX.PREMIUM = {
+    price: "9,99€/mes",
+    features: ["Series, cargas y tiempos exactos", "Plan adaptado por IA cada semana", "Freeze de racha semanal", "Simulacros guiados"],
+  };
+})(window.MX);
+
+/* ===== Logros data (medallero + hazañas) ===== */
+(function (MX) {
+  // Medal categories (most → least exclusive). `m` = metal for Open races.
+  MX.MEDAL_CATEGORIES = [
+    {
+      key: "wc",
+      title: "World Championships",
+      color: "#BA7517",
+      shape: "star",
+      medals: [
+        { id: "wc-world", name: "World", unlocked: false },
+        { id: "wc-emea", name: "EMEA", unlocked: true },
+        { id: "wc-americas", name: "Americas", unlocked: false },
+        { id: "wc-apac", name: "APAC", unlocked: false },
+        { id: "wc-elite15", name: "Elite 15", unlocked: false },
+      ],
+    },
+    {
+      key: "majors",
+      title: "HYROX Majors",
+      color: "#BA7517",
+      shape: "shield",
+      medals: [
+        { id: "mj-hamburg", name: "Hamburg", unlocked: true },
+        { id: "mj-melbourne", name: "Melbourne", unlocked: false },
+        { id: "mj-phoenix", name: "Phoenix", unlocked: false },
+        { id: "mj-warsaw", name: "Warsaw", unlocked: false },
+        { id: "mj-nice", name: "Nice", unlocked: false },
+      ],
+    },
+    {
+      key: "es",
+      title: "Regionales España",
+      color: "#1D9E75",
+      shape: "circle",
+      medals: [
+        { id: "es-valencia", name: "Valencia", unlocked: true },
+        { id: "es-madrid", name: "Madrid", unlocked: true },
+        { id: "es-bilbao", name: "Bilbao", unlocked: true },
+        { id: "es-malaga", name: "Málaga", unlocked: false },
+        { id: "es-barcelona", name: "Barcelona", unlocked: true },
+        { id: "es-tenerife", name: "Tenerife", unlocked: false },
+      ],
+    },
+    {
+      key: "eu",
+      title: "Regionales Europa",
+      color: "#185FA5",
+      shape: "circle",
+      medals: [
+        { id: "eu-lisboa", name: "Lisboa", unlocked: true },
+        { id: "eu-nice", name: "Nice", unlocked: false },
+        { id: "eu-bordeaux", name: "Bordeaux", unlocked: false },
+        { id: "eu-paris", name: "Paris", unlocked: false },
+        { id: "eu-milan", name: "Milan", unlocked: false },
+        { id: "eu-rimini", name: "Rimini", unlocked: false },
+        { id: "eu-turin", name: "Turin", unlocked: false },
+      ],
+    },
+    {
+      key: "open",
+      title: "Open Races",
+      color: "#8B5CF6",
+      shape: "circle",
+      medals: [
+        { id: "op-1", name: "Tarragona", unlocked: true, m: "oro" },
+        { id: "op-2", name: "Zaragoza", unlocked: true, m: "plata" },
+        { id: "op-3", name: "Sevilla", unlocked: true, m: "bronce" },
+        { id: "op-4", name: "Vigo", unlocked: false, m: "bronce" },
+        { id: "op-5", name: "Oporto", unlocked: false, m: "bronce" },
+        { id: "op-6", name: "Lyon", unlocked: false, m: "bronce" },
+      ],
+    },
+  ];
+
+  MX.METAL_COLORS = { oro: "#BA7517", plata: "#9CA3AF", bronce: "#A65A2E" };
+
+  MX.FEATS = [
+    { id: "f1", name: "Primer HYROX", unlocked: true },
+    { id: "f2", name: "Sub-90", unlocked: true },
+    { id: "f3", name: "Sub-70", unlocked: false, progress: { current: "1h 08'", target: "1h 00'" } },
+    { id: "f4", name: "Sub-60", unlocked: false, progress: { current: "1h 08'", target: "1h 00'" } },
+    { id: "f5", name: "Clasificación Mundial", unlocked: false },
+    { id: "f6", name: "Finisher Mundial", unlocked: false },
+    { id: "f7", name: "Podio Mundial AG", unlocked: false },
+    { id: "f8", name: "Elite 15", unlocked: false },
+    { id: "f9", name: "Ganador Major", unlocked: false },
+    { id: "f10", name: "Podio Mundial Elite", unlocked: false },
+    { id: "f11", name: "Campeón Mundial Elite", unlocked: false },
+  ];
+
+  MX.SHARE_TAGLINE = "Un mismo camino · Distintos destinos · Un solo objetivo";
+
+  // Aggregate counters
+  MX.medalStats = function () {
+    const all = MX.MEDAL_CATEGORIES.flatMap((c) => c.medals);
+    const obtained = all.filter((m) => m.unlocked).length;
+    return { obtained, total: all.length };
+  };
+})(window.MX);
