@@ -550,80 +550,54 @@ window.MX = window.MX || {};
   MX.PARTNERS = [
     {
       id: "pt1",
-      name: "Carlos M.",
-      city: "Madrid",
-      age: 31,
-      photo: photo("athlete,man", 31),
+      name: "Laura Martín",
+      age: 29,
+      city: "Barcelona",
+      distanceKm: 3,
       compat: 92,
-      category: "Pro",
-      time: "1:05:20",
-      races: 7,
-      reasons: ["Mismo ritmo de carrera", "Disponible fines de semana", "Objetivo similar"],
-      feats: ["Sub-70", "Finisher Mundial"],
-      goal: "Bajar de 1h05 en dobles",
+      photo: photo("woman,fitness", 41),
+      description: "Vengo del trail. Busco partner femenino para Doubles en Barcelona.",
+      category: "Open F",
+      best: "1h 24'",
+      races: 4,
+      nextRace: "HYROX Barcelona · Sep",
     },
     {
       id: "pt2",
-      name: "Laura V.",
+      name: "Carlos Vidal",
+      age: 31,
       city: "Madrid",
-      age: 28,
-      photo: photo("athlete,woman", 32),
-      compat: 86,
-      category: "Open",
-      time: "1:18:10",
-      races: 4,
-      reasons: ["Entrena en tu zona", "Mismo box", "Constancia alta"],
-      feats: ["Primer HYROX", "Sub-90"],
-      goal: "Primer podio por edad",
+      distanceKm: 7,
+      compat: 88,
+      photo: photo("man,athlete", 42),
+      description: "Corredor de fondo buscando compañero para apretar en las estaciones de fuerza.",
+      category: "Pro M",
+      best: "1h 05'",
+      races: 7,
+      nextRace: "HYROX Madrid · Oct",
     },
     {
       id: "pt3",
-      name: "Iván P.",
-      city: "Getafe",
-      age: 35,
-      photo: photo("runner,man", 33),
-      compat: 79,
+      name: "Núria Camps",
+      age: 34,
+      city: "Sabadell",
+      distanceKm: 18,
+      compat: 81,
+      photo: photo("woman,athlete", 43),
+      description: "Fuerte en sled y wall balls. Busco constancia y simulacros los domingos.",
       category: "Masters 40+",
-      time: "1:11:45",
+      best: "1h 16'",
       races: 9,
-      reasons: ["Mucha experiencia", "Fuerte en estaciones", "Flexible de horarios"],
-      feats: ["Sub-70", "Clasificación Mundial"],
-      goal: "Clasificar a Majors",
+      nextRace: "HYROX Valencia · Nov",
     },
   ];
 
-  // City / gym groups.
+  // City / gym groups (2-column grid).
   MX.GROUPS = [
-    {
-      id: "g1",
-      name: "HYROX Madrid Crew",
-      type: "Ciudad",
-      city: "Madrid",
-      members: 1240,
-      you: true,
-      challenge: "Reto: 500 km acumulados",
-      progress: 0.68,
-    },
-    {
-      id: "g2",
-      name: "CrossBox Valencia",
-      type: "Gimnasio",
-      city: "Valencia",
-      members: 312,
-      you: false,
-      challenge: "Reto: 1.000 wall balls",
-      progress: 0.41,
-    },
-    {
-      id: "g3",
-      name: "Bilbao Hyroxers",
-      type: "Ciudad",
-      city: "Bilbao",
-      members: 487,
-      you: false,
-      challenge: "Reto vs. Madrid Crew",
-      progress: 0.55,
-    },
+    { id: "g1", name: "HYROX Tarragona", members: 124, image: photo("gym,workout", 51), you: false },
+    { id: "g2", name: "Costa Brava Hybrid", members: 56, image: photo("fitness,training", 52), you: false },
+    { id: "g3", name: "BCN Sub-80", members: 38, image: photo("gym,strength", 53), you: false },
+    { id: "g4", name: "Madrid Pro Squad", members: 71, image: photo("weightlifting,man", 54), you: false },
   ];
 
   MX.COMMUNITY_TABS = [
@@ -946,6 +920,19 @@ window.MX = window.MX || {};
         <path d="M6 2v20" />
         <path d="M18 2v9a3 3 0 0 1-3 3v8" />
         <path d="M18 2v9" />
+      </>
+    ),
+    target: I(
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <circle cx="12" cy="12" r="5" />
+        <circle cx="12" cy="12" r="1.5" />
+      </>
+    ),
+    clock: I(
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
       </>
     ),
   };
@@ -1331,6 +1318,30 @@ window.MX = window.MX || {};
     );
   }
 
+  // ---- Small section header with optional action ----
+  function SectionHead({ title, action }) {
+    return (
+      <div className="flex items-center justify-between px-4 pt-4 pb-1">
+        <h2 className="font-condensed font-bold text-gray-400 tracking-[0.2em] text-sm uppercase">
+          {title}
+        </h2>
+        {action}
+      </div>
+    );
+  }
+
+  function PillButton({ icon: Icon, children, onClick }) {
+    return (
+      <MX.ui.Ripple
+        onClick={onClick}
+        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-card border border-card-border font-condensed font-bold text-xs tracking-wide uppercase text-gray-200"
+      >
+        {Icon && <Icon size={14} />}
+        {children}
+      </MX.ui.Ripple>
+    );
+  }
+
   function SearchBar({ placeholder }) {
     return (
       <div className="px-4 pt-3">
@@ -1345,7 +1356,7 @@ window.MX = window.MX || {};
     );
   }
 
-  // ---- Image grid (1 / 2 / 3 layouts) ----
+  // ===================== FEED =====================
   function ImageGrid({ images }) {
     if (!images || images.length === 0) return null;
     const Img = ({ src, className }) => {
@@ -1468,84 +1479,74 @@ window.MX = window.MX || {};
     return (
       <div>
         <SearchBar placeholder="Buscar atletas, posts..." />
-        <div className="px-4 pt-4">
-          <h2 className="font-condensed font-bold text-gray-400 tracking-[0.2em] text-sm mb-3 uppercase">
-            Feed
-          </h2>
-          <div className="flex flex-col gap-3">
-            {MX.POSTS.map((p) => (
-              <FeedPost key={p.id} post={p} />
-            ))}
-          </div>
+        <SectionHead title="Feed" />
+        <div className="px-4 flex flex-col gap-3">
+          {MX.POSTS.map((p) => (
+            <FeedPost key={p.id} post={p} />
+          ))}
         </div>
       </div>
     );
   }
 
-  // ---- Partners (Tinder-style stack) ----
-  function PartnerCard({ partner, onConnect, onSkip }) {
+  // ===================== PARTNERS =====================
+  function Stat({ icon: Icon, label, value }) {
+    return (
+      <div className="p-2.5 rounded-xl bg-bg border border-card-border">
+        <div className="flex items-center gap-1 text-gray-400 text-[10px] font-condensed font-semibold tracking-wide uppercase">
+          <Icon size={12} /> {label}
+        </div>
+        <div className="font-condensed font-bold text-base mt-0.5">{value}</div>
+      </div>
+    );
+  }
+
+  function PartnerCard({ partner }) {
     const [imgOk, setImgOk] = useState(true);
     return (
-      <div className="relative rounded-3xl overflow-hidden border border-card-border h-[480px] fade-up">
-        {imgOk ? (
-          <img
-            src={partner.photo}
-            onError={() => setImgOk(false)}
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-accent/40 to-bg" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-
-        <div className="absolute top-3 right-3 flex items-center gap-1 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur border border-white/10">
-          <MX.ui.icons.heart size={14} className="text-accent" />
-          <span className="font-condensed font-bold text-sm">{partner.compat}%</span>
+      <div className="rounded-3xl overflow-hidden bg-card border border-card-border fade-up">
+        {/* Photo */}
+        <div className="relative h-64">
+          {imgOk ? (
+            <img
+              src={partner.photo}
+              onError={() => setImgOk(false)}
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-br from-accent/40 to-bg" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
+          <div className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-accent font-condensed font-bold text-sm shadow-lg">
+            {partner.compat}% match
+          </div>
+          <div className="absolute bottom-3 left-4 right-4">
+            <h3 className="font-condensed font-extrabold text-3xl tracking-wide uppercase leading-none">
+              {partner.name}, {partner.age}
+            </h3>
+            <p className="flex items-center gap-1 text-sm text-gray-200 font-sans mt-1">
+              <MX.ui.icons.pin size={15} /> {partner.city} · {partner.distanceKm} km
+            </p>
+          </div>
         </div>
 
-        <div className="absolute bottom-0 left-0 right-0 p-5">
-          <h3 className="font-condensed font-extrabold text-3xl tracking-wide uppercase leading-none">
-            {partner.name}
-          </h3>
-          <p className="text-sm text-gray-300 font-sans">
-            {partner.city} · {partner.age} años
-          </p>
+        {/* Body */}
+        <div className="p-4">
+          <p className="text-[15px] text-gray-100 font-sans">{partner.description}</p>
 
-          <div className="mt-3 flex gap-2">
-            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-condensed font-bold tracking-wide uppercase">
-              {partner.category}
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-condensed font-bold tracking-wide">
-              {partner.time}
-            </span>
-            <span className="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-condensed font-bold tracking-wide">
-              {partner.races} carreras
-            </span>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            <Stat icon={MX.ui.icons.target} label="Categoría" value={partner.category} />
+            <Stat icon={MX.ui.icons.clock} label="Mejor" value={partner.best} />
+            <Stat icon={MX.ui.icons.trophy} label="Carreras" value={partner.races} />
           </div>
 
-          <div className="mt-3 space-y-1">
-            {partner.reasons.map((r, i) => (
-              <div key={i} className="flex items-center gap-2 text-sm text-gray-200 font-sans">
-                <MX.ui.icons.check size={15} className="text-success" /> {r}
-              </div>
-            ))}
+          <div className="mt-2 flex items-center gap-2 p-3 rounded-xl bg-bg border border-card-border">
+            <MX.ui.icons.target size={16} className="text-gold shrink-0" />
+            <span className="font-condensed font-bold text-gold tracking-wide uppercase text-xs">
+              Próxima
+            </span>
+            <span className="text-sm text-gray-200 font-sans truncate">{partner.nextRace}</span>
           </div>
-
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {partner.feats.map((f, i) => (
-              <span
-                key={i}
-                className="px-2 py-0.5 rounded-md bg-accent/20 border border-accent/40 text-[11px] font-condensed font-bold tracking-wide uppercase text-accent"
-              >
-                {f}
-              </span>
-            ))}
-          </div>
-
-          <p className="mt-3 text-sm text-gray-300 font-sans">
-            <span className="text-gray-500">Objetivo: </span>
-            {partner.goal}
-          </p>
         </div>
       </div>
     );
@@ -1553,6 +1554,7 @@ window.MX = window.MX || {};
 
   function Partners() {
     const [idx, setIdx] = useState(0);
+    const remaining = MX.PARTNERS.length - idx;
     const partner = MX.PARTNERS[idx];
     const next = () => setIdx((i) => i + 1);
 
@@ -1577,71 +1579,62 @@ window.MX = window.MX || {};
     }
 
     return (
-      <div className="px-4 pt-4">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="font-condensed font-bold text-gray-400 tracking-[0.2em] text-sm uppercase">
-            Encuentra partner de dobles
-          </h2>
-          <MX.ui.icons.sliders size={18} className="text-gray-400" />
-        </div>
-
-        <PartnerCard partner={partner} />
-
-        <div className="flex gap-3 mt-4">
-          <MX.ui.Ripple
-            onClick={next}
-            className="flex-1 py-3.5 rounded-2xl bg-card border border-card-border font-condensed font-bold tracking-wide uppercase flex items-center justify-center gap-2 text-gray-300"
-          >
-            <MX.ui.icons.close size={18} /> Siguiente
-          </MX.ui.Ripple>
-          <MX.ui.Ripple
-            onClick={next}
-            className="flex-1 py-3.5 rounded-2xl bg-accent font-condensed font-bold tracking-wide uppercase flex items-center justify-center gap-2"
-          >
-            <MX.ui.icons.heart size={18} /> Conectar
-          </MX.ui.Ripple>
+      <div>
+        <SectionHead
+          title={`${remaining} partners cerca · ≤ 50 km`}
+          action={<PillButton icon={MX.ui.icons.sliders}>Filtros</PillButton>}
+        />
+        <div className="px-4 pt-1">
+          <PartnerCard partner={partner} />
+          <div className="flex gap-3 mt-4">
+            <MX.ui.Ripple
+              onClick={next}
+              className="flex-1 py-3.5 rounded-2xl bg-card border border-card-border font-condensed font-bold tracking-wide uppercase flex items-center justify-center gap-2 text-gray-300"
+            >
+              <MX.ui.icons.close size={18} /> Siguiente
+            </MX.ui.Ripple>
+            <MX.ui.Ripple
+              onClick={next}
+              className="flex-1 py-3.5 rounded-2xl bg-accent font-condensed font-bold tracking-wide uppercase flex items-center justify-center gap-2"
+            >
+              <MX.ui.icons.heart size={18} /> Conectar
+            </MX.ui.Ripple>
+          </div>
         </div>
       </div>
     );
   }
 
-  // ---- Grupos ----
+  // ===================== GRUPOS =====================
   function GroupCard({ group }) {
     const [joined, setJoined] = useState(group.you);
+    const [imgOk, setImgOk] = useState(true);
     return (
-      <div className="rounded-2xl bg-card border border-card-border p-4 fade-up">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-xl bg-accent/20 border border-accent/40 flex items-center justify-center text-accent">
-            <MX.ui.icons.users size={24} />
-          </div>
-          <div className="min-w-0">
-            <div className="font-sans font-bold leading-tight">{group.name}</div>
-            <div className="text-xs text-gray-400 font-sans">
-              {group.type} · {group.members.toLocaleString("es-ES")} miembros
-            </div>
-          </div>
+      <div className="rounded-2xl overflow-hidden bg-card border border-card-border fade-up">
+        <div className="relative h-24">
+          {imgOk ? (
+            <img
+              src={group.image}
+              onError={() => setImgOk(false)}
+              className="absolute inset-0 w-full h-full object-cover"
+            />
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-br from-accent/30 to-bg" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
+        </div>
+        <div className="p-3">
+          <div className="font-sans font-bold leading-tight">{group.name}</div>
+          <div className="text-xs text-gray-400 font-sans">{group.members} miembros</div>
           <MX.ui.Ripple
             onClick={() => setJoined((v) => !v)}
             className={
-              "ml-auto px-3 py-1.5 rounded-full font-condensed font-bold text-xs tracking-wide uppercase " +
+              "mt-3 w-full py-2 rounded-xl font-condensed font-bold text-sm tracking-wide uppercase " +
               (joined ? "bg-success text-white" : "bg-accent text-white")
             }
           >
-            {joined ? "Miembro" : "Unirme"}
+            {joined ? "Miembro" : "Unirse"}
           </MX.ui.Ripple>
-        </div>
-
-        <div className="mt-3">
-          <div className="flex items-center justify-between text-xs text-gray-400 font-sans mb-1">
-            <span>{group.challenge}</span>
-            <span>{Math.round(group.progress * 100)}%</span>
-          </div>
-          <div className="h-2 rounded-full bg-bg overflow-hidden">
-            <div
-              className="h-full rounded-full bg-accent"
-              style={{ width: `${group.progress * 100}%` }}
-            />
-          </div>
         </div>
       </div>
     );
@@ -1649,11 +1642,12 @@ window.MX = window.MX || {};
 
   function Grupos() {
     return (
-      <div className="px-4 pt-4">
-        <h2 className="font-condensed font-bold text-gray-400 tracking-[0.2em] text-sm mb-3 uppercase">
-          Tus grupos y retos
-        </h2>
-        <div className="flex flex-col gap-3">
+      <div>
+        <SectionHead
+          title="Grupos cerca"
+          action={<PillButton icon={MX.ui.icons.plus}>Crear</PillButton>}
+        />
+        <div className="px-4 grid grid-cols-2 gap-3">
           {MX.GROUPS.map((g) => (
             <GroupCard key={g.id} group={g} />
           ))}
