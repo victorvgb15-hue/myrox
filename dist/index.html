@@ -1,0 +1,1258 @@
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0D0D0D" />
+    <title>MyRox</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              bg: "#0D0D0D",
+              card: "#1A1A1A",
+              "card-border": "#2A2A2A",
+              primary: "#185FA5",
+              gold: "#BA7517",
+              success: "#1D9E75",
+              danger: "#E24B4A",
+              "evt-world": "#185FA5",
+              "evt-major": "#BA7517",
+              "evt-regional": "#1D9E75",
+              "evt-open": "#8B5CF6",
+            },
+            fontFamily: {
+              condensed: ['"Barlow Condensed"', "system-ui", "sans-serif"],
+              sans: ['"Barlow"', "system-ui", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+/* ===== MyRox global styles ===== */
+:root {
+  color-scheme: dark;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #0d0d0d;
+  font-family: "Barlow", system-ui, sans-serif;
+  overscroll-behavior-y: none;
+}
+
+/* App is mobile-first; center the ~screen-sized canvas on larger viewports */
+.app-frame {
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+  min-height: 100%;
+  background: #0d0d0d;
+}
+
+/* Hide scrollbars but keep scroll */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===== Microinteractions ===== */
+/* scale 0.94 on active for any element with .press */
+.press {
+  transition: transform 120ms ease, opacity 120ms ease, background-color 160ms ease;
+}
+.press:active {
+  transform: scale(0.94);
+}
+
+/* ripple container */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+.ripple > .ripple-ink {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.35);
+  transform: scale(0);
+  animation: ripple-anim 0.6s ease-out;
+  pointer-events: none;
+}
+@keyframes ripple-anim {
+  to {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+/* ===== Leaflet dark tweaks ===== */
+.leaflet-container {
+  background: #0d0d0d;
+  font-family: "Barlow", system-ui, sans-serif;
+}
+.leaflet-control-zoom a {
+  background: #1a1a1a !important;
+  color: #fff !important;
+  border-color: #2a2a2a !important;
+}
+.leaflet-control-attribution {
+  background: rgba(13, 13, 13, 0.7) !important;
+  color: #6b7280 !important;
+}
+.leaflet-control-attribution a {
+  color: #9ca3af !important;
+}
+
+/* ===== Event pins (divIcon) ===== */
+.evt-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: #fff;
+  width: 30px;
+  height: 30px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+}
+.evt-pin.world {
+  background: #185fa5;
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+  border: none;
+  position: relative;
+}
+.evt-pin.world::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  background: rgba(24, 95, 165, 0.45);
+  z-index: -1;
+  animation: pin-glow 2s ease-in-out infinite;
+}
+@keyframes pin-glow {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.2;
+  }
+}
+.evt-pin.major {
+  background: #ba7517;
+  border-radius: 9999px;
+}
+.evt-pin.regional {
+  background: #1d9e75;
+  border-radius: 6px;
+  transform: rotate(45deg);
+}
+.evt-pin.regional > span {
+  transform: rotate(-45deg);
+}
+.evt-pin.open {
+  background: #8b5cf6;
+  border-radius: 9999px;
+}
+
+/* fade/slide helper */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-up {
+  animation: fade-up 0.3s ease-out both;
+}
+
+    </style>
+  </head>
+  <body class="bg-bg text-white font-sans">
+    <div id="root"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+
+    <!-- src/lib/data.jsx -->
+    <script type="text/babel" data-presets="react">
+/* global window */
+// Central data catalog for MyRox.
+window.MX = window.MX || {};
+
+(function (MX) {
+  // Event type config: shape/color/label per HYROX event tier.
+  MX.EVENT_TYPES = {
+    world: {
+      key: "world",
+      label: "World Champ.",
+      color: "#185FA5",
+      pinClass: "world",
+      letter: "W",
+      badge: "WORLD CHAMP.",
+    },
+    major: {
+      key: "major",
+      label: "Major",
+      color: "#BA7517",
+      pinClass: "major",
+      letter: "M",
+      badge: "MAJOR",
+    },
+    regional: {
+      key: "regional",
+      label: "Regional",
+      color: "#1D9E75",
+      pinClass: "regional",
+      letter: "R",
+      badge: "REGIONAL",
+    },
+    open: {
+      key: "open",
+      label: "Open",
+      color: "#8B5CF6",
+      pinClass: "open",
+      letter: "O",
+      badge: "OPEN",
+    },
+  };
+
+  // Region filters used by the horizontal pills.
+  MX.REGIONS = [
+    { key: "all", label: "Todos" },
+    { key: "espana", label: "España" },
+    { key: "europa", label: "Europa" },
+    { key: "americas", label: "Américas" },
+    { key: "asia", label: "Asia-Pacífico" },
+  ];
+
+  const img = (q) =>
+    `https://loremflickr.com/640/360/${encodeURIComponent(q)}?lock=${Math.abs(
+      q.split("").reduce((a, c) => a + c.charCodeAt(0), 0)
+    )}`;
+
+  // Official HYROX competitions (representative replica dataset).
+  MX.EVENTS = [
+    {
+      id: "wc-nice-26",
+      name: "HYROX World Championship",
+      type: "world",
+      city: "Nice",
+      country: "Francia",
+      region: "europa",
+      date: "2026-06-18",
+      venue: "Palais des Expositions",
+      lat: 43.7009,
+      lng: 7.268,
+      image: img("nice,france"),
+      url: "https://hyrox.com",
+    },
+    {
+      id: "mj-hamburg-26",
+      name: "HYROX Major Hamburg",
+      type: "major",
+      city: "Hamburgo",
+      country: "Alemania",
+      region: "europa",
+      date: "2026-09-12",
+      venue: "Messe Hamburg",
+      lat: 53.5511,
+      lng: 9.9937,
+      image: img("hamburg,city"),
+      url: "https://hyrox.com",
+    },
+    {
+      id: "mj-milano-26",
+      name: "HYROX Major Milano",
+      type: "major",
+      city: "Milán",
+      country: "Italia",
+      region: "europa",
+      date: "2026-05-30",
+      venue: "Allianz MiCo",
+      lat: 45.4642,
+      lng: 9.19,
+      image: img("milan,city"),
+      url: "https://hyrox.com",
+    },
+    {
+      id: "rg-madrid-26",
+      name: "HYROX Madrid",
+      type: "regional",
+      city: "Madrid",
+      country: "España",
+      region: "espana",
+      date: "2026-04-18",
+      venue: "IFEMA",
+      lat: 40.4168,
+      lng: -3.7038,
+      image: img("madrid,city"),
+      url: "https://hyrox.com",
+    },
+    {
+      id: "rg-barcelona-26",
+      name: "HYROX Barcelona",
+      type: "regional",
+      city: "Barcelona",
+      country: "España",
+      region: "espana",
+      date: "2026-05-09",
+      venue: "Fira Barcelona",
+      lat: 41.3874,
+      lng: 2.1686,
+      image: img("barcelona,city"),
+      url: "https://hyrox.com",
+    },
+    {
+      id: "rg-valencia-26",
+      name: "HYROX Valencia",
+      type: "regional",
+      city: "Valencia",
+      country: "España",
+      region: "espana",
+      date: "2026-03-21",
+      venue: "Feria Valencia",
+      lat: 39.4699,
+      lng: -0.3763,
+      image: img("valencia,spain"),
+      url: "https://hyrox.com",
+    },
+    {
+      id: "rg-malaga-26",
+      name: "HYROX Málaga",
+      type: "regional",
+      city: "Málaga",
+      country: "España",
+      region: "espana",
+      date: "2026-02-28",
+      venue: "Palacio de Ferias",
+      lat: 36.7213,
+      lng: -4.4214,
+      image: img("malaga,spain"),
+      url: "https://hyrox.com",
+    },
+    {
+      id: "rg-bilbao-26",
+      name: "HYROX Bilbao",
+      type: "regional",
+      city: "Bilbao",
+      country: "España",
+      region: "espana",
+      date: "2026-10-03",
+      venue: "BEC",
+      lat: 43.263,
+      lng: -2.935,
+      image: img("bilbao,city"),
+      url: "https://hyrox.com",
+    },
+    {
+      id: "op-paris-26",
+      name: "HYROX Paris Open",
+      type: "open",
+      city: "París",
+      country: "Francia",
+      region: "europa",
+      date: "2026-06-13",
+      venue: "Paris Expo",
+      lat: 48.8566,
+      lng: 2.3522,
+      image: img("paris,city"),
+      url: "https://hyrox.com",
+    },
+    {
+      id: "op-lisboa-26",
+      name: "HYROX Lisboa Open",
+      type: "open",
+      city: "Lisboa",
+      country: "Portugal",
+      region: "europa",
+      date: "2026-11-07",
+      venue: "FIL Lisboa",
+      lat: 38.7223,
+      lng: -9.1393,
+      image: img("lisbon,city"),
+      url: "https://hyrox.com",
+    },
+    {
+      id: "mj-phoenix-26",
+      name: "HYROX Major Phoenix",
+      type: "major",
+      city: "Phoenix",
+      country: "EE. UU.",
+      region: "americas",
+      date: "2026-01-24",
+      venue: "Phoenix Convention Center",
+      lat: 33.4484,
+      lng: -112.074,
+      image: img("phoenix,arizona"),
+      url: "https://hyrox.com",
+    },
+    {
+      id: "rg-newyork-26",
+      name: "HYROX New York",
+      type: "regional",
+      city: "Nueva York",
+      country: "EE. UU.",
+      region: "americas",
+      date: "2026-03-14",
+      venue: "Javits Center",
+      lat: 40.7128,
+      lng: -74.006,
+      image: img("new+york,city"),
+      url: "https://hyrox.com",
+    },
+    {
+      id: "mj-melbourne-26",
+      name: "HYROX Major Melbourne",
+      type: "major",
+      city: "Melbourne",
+      country: "Australia",
+      region: "asia",
+      date: "2026-02-14",
+      venue: "Melbourne Showgrounds",
+      lat: -37.8136,
+      lng: 144.9631,
+      image: img("melbourne,city"),
+      url: "https://hyrox.com",
+    },
+    {
+      id: "op-singapore-26",
+      name: "HYROX Singapore Open",
+      type: "open",
+      city: "Singapur",
+      country: "Singapur",
+      region: "asia",
+      date: "2026-08-22",
+      venue: "Singapore Expo",
+      lat: 1.3521,
+      lng: 103.8198,
+      image: img("singapore,city"),
+      url: "https://hyrox.com",
+    },
+  ];
+
+  // Helpers
+  MX.formatDate = function (iso) {
+    const d = new Date(iso + "T00:00:00");
+    const day = d.getDate();
+    const month = d
+      .toLocaleDateString("es-ES", { month: "short" })
+      .replace(".", "")
+      .toUpperCase();
+    return { day, month };
+  };
+
+  MX.daysUntil = function (iso) {
+    const d = new Date(iso + "T00:00:00");
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    return Math.round((d - now) / 86400000);
+  };
+})(window.MX);
+
+    </script>
+
+    <!-- src/lib/storage.jsx -->
+    <script type="text/babel" data-presets="react">
+/* global window */
+// Local persistence wrapper. Mirrors the `window.storage` API the original
+// Lovable artifact expected, backed by localStorage with a `myrox:` prefix.
+window.MX = window.MX || {};
+
+(function (MX) {
+  const PREFIX = "myrox:";
+
+  const storage = {
+    get(key, fallback = null) {
+      try {
+        const raw = window.localStorage.getItem(PREFIX + key);
+        return raw == null ? fallback : JSON.parse(raw);
+      } catch (e) {
+        console.warn("storage.get failed", key, e);
+        return fallback;
+      }
+    },
+    set(key, value) {
+      try {
+        window.localStorage.setItem(PREFIX + key, JSON.stringify(value));
+      } catch (e) {
+        console.warn("storage.set failed", key, e);
+      }
+    },
+    remove(key) {
+      try {
+        window.localStorage.removeItem(PREFIX + key);
+      } catch (e) {
+        console.warn("storage.remove failed", key, e);
+      }
+    },
+  };
+
+  // Expose a window.storage-like global (as the artifact used).
+  MX.storage = storage;
+  if (!window.storage) window.storage = storage;
+
+  // ---- React hook: useStored(key, initial) ----
+  MX.useStored = function (key, initial) {
+    const { useState, useCallback } = window.React;
+    const [value, setValue] = useState(() => {
+      const v = storage.get(key, undefined);
+      return v == null ? initial : v;
+    });
+    const update = useCallback(
+      (next) => {
+        setValue((prev) => {
+          const resolved = typeof next === "function" ? next(prev) : next;
+          storage.set(key, resolved);
+          return resolved;
+        });
+      },
+      [key]
+    );
+    return [value, update];
+  };
+
+  // ---- Agenda (saved races) helpers ----
+  MX.useAgenda = function () {
+    const [stored, setAgenda] = MX.useStored("agenda", []);
+    const agenda = Array.isArray(stored) ? stored : [];
+    const toggle = (eventId) =>
+      setAgenda((prev) => {
+        const list = Array.isArray(prev) ? prev : [];
+        return list.includes(eventId)
+          ? list.filter((id) => id !== eventId)
+          : [...list, eventId];
+      });
+    const has = (eventId) => agenda.includes(eventId);
+    return { agenda, toggle, has };
+  };
+})(window.MX);
+
+    </script>
+
+    <!-- src/components/ui.jsx -->
+    <script type="text/babel" data-presets="react">
+/* global window */
+// Shared UI primitives: ripple button, brand logo, inline icon set.
+window.MX = window.MX || {};
+
+(function (MX) {
+  const React = window.React;
+
+  // ---- Ripple + scale press button (microinteraction spec) ----
+  function Ripple({ as = "button", className = "", children, onClick, ...rest }) {
+    const Comp = as;
+    const ref = React.useRef(null);
+
+    const handleClick = (e) => {
+      const el = ref.current;
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const ink = document.createElement("span");
+        ink.className = "ripple-ink";
+        ink.style.width = ink.style.height = size + "px";
+        ink.style.left = (e.clientX ?? rect.left + rect.width / 2) - rect.left - size / 2 + "px";
+        ink.style.top = (e.clientY ?? rect.top + rect.height / 2) - rect.top - size / 2 + "px";
+        el.appendChild(ink);
+        setTimeout(() => ink.remove(), 600);
+      }
+      onClick && onClick(e);
+    };
+
+    return React.createElement(
+      Comp,
+      { ref, className: "ripple press " + className, onClick: handleClick, ...rest },
+      children
+    );
+  }
+  MX.ui = MX.ui || {};
+  MX.ui.Ripple = Ripple;
+
+  // ---- Brand logo: hexagon with M ----
+  MX.ui.Logo = function Logo({ size = 28 }) {
+    return (
+      <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+        <path
+          d="M16 2l12 7v14l-12 7-12-7V9z"
+          fill="#0D0D0D"
+          stroke="#185FA5"
+          strokeWidth="2"
+        />
+        <path
+          d="M10 22V12l6 6 6-6v10"
+          stroke="#fff"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+      </svg>
+    );
+  };
+
+  // ---- Icon set (stroke style) ----
+  const I = (paths, props = {}) =>
+    function Icon({ size = 24, className = "", strokeWidth = 2 }) {
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 24 24"
+          fill={props.fill || "none"}
+          stroke={props.fill ? "none" : "currentColor"}
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+        >
+          {paths}
+        </svg>
+      );
+    };
+
+  MX.ui.icons = {
+    pin: I(
+      <>
+        <path d="M12 21s-7-6.5-7-11a7 7 0 1 1 14 0c0 4.5-7 11-7 11z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </>
+    ),
+    users: I(
+      <>
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </>
+    ),
+    trophy: I(
+      <>
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+        <path d="M4 22h16" />
+        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+        <path d="M18 2H6v7a6 6 0 0 0 12 0V2z" />
+      </>
+    ),
+    plan: I(
+      <>
+        <path d="M6.5 6.5l11 11" />
+        <path d="M21 21l-1-1" />
+        <path d="M3 3l1 1" />
+        <path d="M18 22l4-4" />
+        <path d="M2 6l4-4" />
+        <path d="M3 10l7-7" />
+        <path d="M14 21l7-7" />
+      </>
+    ),
+    medal: I(
+      <>
+        <path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15" />
+        <path d="M11 12 5.12 2.2" />
+        <path d="M13 12l5.88-9.8" />
+        <path d="M8 7h8" />
+        <circle cx="12" cy="17" r="5" />
+        <path d="M12 18v-2h-.5" />
+      </>
+    ),
+    bell: I(
+      <>
+        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+      </>
+    ),
+    plus: I(
+      <>
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </>
+    ),
+    check: I(<path d="M20 6 9 17l-5-5" />),
+    flame: I(
+      <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />,
+      { fill: "#BA7517" }
+    ),
+    calendar: I(
+      <>
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <path d="M16 2v4M8 2v4M3 10h18" />
+      </>
+    ),
+    external: I(
+      <>
+        <path d="M15 3h6v6" />
+        <path d="M10 14 21 3" />
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      </>
+    ),
+    close: I(
+      <>
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </>
+    ),
+  };
+
+  // ---- Type badge pill ----
+  MX.ui.TypeBadge = function TypeBadge({ type, className = "" }) {
+    const t = MX.EVENT_TYPES[type];
+    if (!t) return null;
+    return (
+      <span
+        className={
+          "inline-flex items-center px-2 py-0.5 rounded-md font-condensed font-bold text-[11px] tracking-wider uppercase " +
+          className
+        }
+        style={{ background: t.color, color: "#fff" }}
+      >
+        {t.badge}
+      </span>
+    );
+  };
+})(window.MX);
+
+    </script>
+
+    <!-- src/tabs/Eventos.jsx -->
+    <script type="text/babel" data-presets="react">
+/* global window */
+// EVENTOS tab: world map of HYROX competitions + filters + upcoming race list.
+window.MX = window.MX || {};
+
+(function (MX) {
+  const React = window.React;
+  const { useState, useEffect, useRef, useMemo } = React;
+  const L = window.L;
+
+  const TILE_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+  const TILE_ATTR =
+    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+
+  function pinIcon(type) {
+    const t = MX.EVENT_TYPES[type];
+    return L.divIcon({
+      className: "",
+      html: `<div class="evt-pin ${t.pinClass}"><span>${t.letter}</span></div>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 15],
+    });
+  }
+
+  // ---- Legend row under the map ----
+  function Legend() {
+    return (
+      <div className="flex items-center justify-between px-4 py-3 text-[11px] font-sans">
+        {Object.values(MX.EVENT_TYPES).map((t) => (
+          <div key={t.key} className="flex items-center gap-1.5">
+            <span
+              className="inline-block w-2.5 h-2.5 rounded-full"
+              style={{ background: t.color }}
+            />
+            <span className="text-gray-300">{t.label}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  // ---- Horizontal region filters ----
+  function Filters({ active, onChange }) {
+    return (
+      <div className="flex gap-2 px-4 pb-3 overflow-x-auto no-scrollbar">
+        {MX.REGIONS.map((r) => {
+          const on = active === r.key;
+          return (
+            <MX.ui.Ripple
+              key={r.key}
+              onClick={() => onChange(r.key)}
+              className={
+                "shrink-0 px-4 py-1.5 rounded-full font-condensed font-semibold text-sm tracking-wide border " +
+                (on
+                  ? "bg-primary border-primary text-white"
+                  : "bg-card border-card-border text-gray-300")
+              }
+            >
+              {r.label}
+            </MX.ui.Ripple>
+          );
+        })}
+      </div>
+    );
+  }
+
+  // ---- eDreams-style race card ----
+  function EventCard({ event, agenda }) {
+    const d = MX.formatDate(event.date);
+    const days = MX.daysUntil(event.date);
+    const t = MX.EVENT_TYPES[event.type];
+    const saved = agenda.has(event.id);
+    const [imgOk, setImgOk] = useState(true);
+
+    return (
+      <div className="relative h-[120px] rounded-2xl overflow-hidden border border-card-border fade-up">
+        {imgOk ? (
+          <img
+            src={event.image}
+            alt={event.city}
+            loading="lazy"
+            onError={() => setImgOk(false)}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        ) : (
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(135deg, ${t.color}55, #0D0D0D)`,
+            }}
+          />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/20" />
+
+        {/* Type badge */}
+        <div className="absolute top-3 left-3">
+          <MX.ui.TypeBadge type={event.type} />
+        </div>
+
+        {/* Date block */}
+        <div className="absolute top-2.5 right-3 text-right leading-none">
+          <div className="font-condensed font-extrabold text-3xl">{d.day}</div>
+          <div className="font-condensed font-semibold text-xs tracking-widest text-gray-300">
+            {d.month}
+          </div>
+        </div>
+
+        {/* Info */}
+        <div className="absolute bottom-3 left-3 right-3">
+          <h3 className="font-condensed font-bold text-lg leading-tight tracking-wide uppercase">
+            {event.name}
+          </h3>
+          <p className="text-xs text-gray-300 font-sans">
+            {event.city} · {event.country}
+          </p>
+          <div className="mt-2 flex items-center justify-between">
+            <span className="text-[11px] text-gray-400 font-sans">
+              {days > 0 ? `Faltan ${days} días` : days === 0 ? "¡Hoy!" : "Finalizada"}
+            </span>
+            <MX.ui.Ripple
+              onClick={() => agenda.toggle(event.id)}
+              className={
+                "px-3 py-1.5 rounded-full font-condensed font-bold text-xs tracking-wide uppercase flex items-center gap-1 " +
+                (saved
+                  ? "bg-success text-white"
+                  : "bg-white/90 text-black")
+              }
+            >
+              {saved ? (
+                <>
+                  <MX.ui.icons.check size={14} /> Agendado
+                </>
+              ) : (
+                <>
+                  <MX.ui.icons.plus size={14} /> Agenda
+                </>
+              )}
+            </MX.ui.Ripple>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ---- Bottom sheet with event detail ----
+  function EventSheet({ event, agenda, onClose }) {
+    if (!event) return null;
+    const d = MX.formatDate(event.date);
+    const days = MX.daysUntil(event.date);
+    const saved = agenda.has(event.id);
+    return (
+      <div className="fixed inset-0 z-[1200] flex items-end" onClick={onClose}>
+        <div className="absolute inset-0 bg-black/60" />
+        <div
+          className="relative w-full max-w-[430px] mx-auto bg-card border-t border-card-border rounded-t-3xl p-5 pb-8 fade-up"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="w-10 h-1 rounded-full bg-card-border mx-auto mb-4" />
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <MX.ui.TypeBadge type={event.type} />
+              <h2 className="mt-2 font-condensed font-extrabold text-2xl tracking-wide uppercase leading-tight">
+                {event.name}
+              </h2>
+              <p className="text-sm text-gray-400 font-sans">
+                {event.venue} · {event.city}, {event.country}
+              </p>
+            </div>
+            <MX.ui.Ripple
+              onClick={onClose}
+              className="shrink-0 w-9 h-9 rounded-full bg-bg border border-card-border flex items-center justify-center text-gray-300"
+            >
+              <MX.ui.icons.close size={18} />
+            </MX.ui.Ripple>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="bg-bg rounded-xl p-3 border border-card-border">
+              <div className="flex items-center gap-2 text-gray-400 text-xs">
+                <MX.ui.icons.calendar size={14} /> Fecha
+              </div>
+              <div className="font-condensed font-bold text-xl mt-1">
+                {d.day} {d.month}
+              </div>
+            </div>
+            <div className="bg-bg rounded-xl p-3 border border-card-border">
+              <div className="flex items-center gap-2 text-gray-400 text-xs">
+                <MX.ui.icons.flame size={14} /> Cuenta atrás
+              </div>
+              <div className="font-condensed font-bold text-xl mt-1">
+                {days > 0 ? `${days} días` : days === 0 ? "¡Hoy!" : "—"}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex gap-3">
+            <MX.ui.Ripple
+              onClick={() => agenda.toggle(event.id)}
+              className={
+                "flex-1 py-3 rounded-xl font-condensed font-bold tracking-wide uppercase flex items-center justify-center gap-2 " +
+                (saved ? "bg-success text-white" : "bg-card border border-card-border text-white")
+              }
+            >
+              {saved ? <MX.ui.icons.check size={18} /> : <MX.ui.icons.plus size={18} />}
+              {saved ? "Agendado" : "Añadir a agenda"}
+            </MX.ui.Ripple>
+            <MX.ui.Ripple
+              as="a"
+              href={event.url}
+              target="_blank"
+              rel="noreferrer"
+              className="flex-1 py-3 rounded-xl bg-primary text-white font-condensed font-bold tracking-wide uppercase flex items-center justify-center gap-2"
+            >
+              Inscripción <MX.ui.icons.external size={16} />
+            </MX.ui.Ripple>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ---- Main Eventos tab ----
+  MX.Eventos = function Eventos() {
+    const [region, setRegion] = useState("all");
+    const [selected, setSelected] = useState(null);
+    const agenda = MX.useAgenda();
+
+    const mapEl = useRef(null);
+    const mapRef = useRef(null);
+    const markersRef = useRef(null);
+
+    const events = useMemo(
+      () =>
+        MX.EVENTS.filter((e) => region === "all" || e.region === region).sort(
+          (a, b) => new Date(a.date) - new Date(b.date)
+        ),
+      [region]
+    );
+
+    // init map once
+    useEffect(() => {
+      if (mapRef.current || !mapEl.current) return;
+      const map = L.map(mapEl.current, {
+        center: [46, 6],
+        zoom: 4,
+        zoomControl: true,
+        attributionControl: true,
+        scrollWheelZoom: false,
+      });
+      L.tileLayer(TILE_URL, { attribution: TILE_ATTR, subdomains: "abcd", maxZoom: 19 }).addTo(map);
+      markersRef.current = L.layerGroup().addTo(map);
+      mapRef.current = map;
+      setTimeout(() => map.invalidateSize(), 200);
+    }, []);
+
+    // refresh markers when filter changes
+    useEffect(() => {
+      const layer = markersRef.current;
+      if (!layer) return;
+      layer.clearLayers();
+      events.forEach((ev) => {
+        const m = L.marker([ev.lat, ev.lng], { icon: pinIcon(ev.type) });
+        m.on("click", () => setSelected(ev));
+        layer.addLayer(m);
+      });
+      if (mapRef.current && events.length) {
+        const bounds = L.latLngBounds(events.map((e) => [e.lat, e.lng]));
+        mapRef.current.fitBounds(bounds.pad(0.25), { animate: true, maxZoom: 6 });
+      }
+    }, [events]);
+
+    return (
+      <div className="pb-2">
+        {/* Map */}
+        <div
+          ref={mapEl}
+          style={{ height: "clamp(240px, 50vh, 320px)" }}
+          className="w-full z-0"
+        />
+
+        <Legend />
+        <Filters active={region} onChange={setRegion} />
+
+        {/* List */}
+        <div className="px-4 pt-1">
+          <h2 className="font-condensed font-bold text-gray-400 tracking-[0.2em] text-sm mb-3 uppercase">
+            Próximas carreras
+          </h2>
+          <div className="flex flex-col gap-3">
+            {events.map((ev) => (
+              <EventCard key={ev.id} event={ev} agenda={agenda} />
+            ))}
+            {events.length === 0 && (
+              <p className="text-center text-gray-500 py-8 font-sans">
+                No hay carreras en esta región.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <EventSheet event={selected} agenda={agenda} onClose={() => setSelected(null)} />
+      </div>
+    );
+  };
+})(window.MX);
+
+    </script>
+
+    <!-- src/tabs/stubs.jsx -->
+    <script type="text/babel" data-presets="react">
+/* global window */
+// Placeholder tabs for the upcoming iterations (Comunidad, Ranking, Planes, Logros).
+window.MX = window.MX || {};
+
+(function (MX) {
+  function Stub({ icon: Icon, title, blurb }) {
+    return (
+      <div className="px-6 pt-16 flex flex-col items-center text-center fade-up">
+        <div className="w-20 h-20 rounded-2xl bg-card border border-card-border flex items-center justify-center text-primary mb-5">
+          <Icon size={36} />
+        </div>
+        <h2 className="font-condensed font-extrabold text-3xl tracking-wide uppercase">
+          {title}
+        </h2>
+        <p className="text-gray-400 font-sans mt-2 max-w-[280px]">{blurb}</p>
+        <span className="mt-5 px-3 py-1 rounded-full bg-card border border-card-border text-xs text-gray-400 font-condensed tracking-widest uppercase">
+          Próximamente
+        </span>
+      </div>
+    );
+  }
+
+  MX.Comunidad = function Comunidad() {
+    return (
+      <Stub
+        icon={MX.ui.icons.users}
+        title="Comunidad"
+        blurb="Feed de rendimiento, matching de partners para dobles y grupos por ciudad o gimnasio."
+      />
+    );
+  };
+
+  MX.Ranking = function Ranking() {
+    return (
+      <Stub
+        icon={MX.ui.icons.trophy}
+        title="Tu rendimiento"
+        blurb="Perfil de atleta con radar de 6 atributos, ligas semanales, streak y rankings filtrables."
+      />
+    );
+  };
+
+  MX.Planes = function Planes() {
+    return (
+      <Stub
+        icon={MX.ui.icons.plan}
+        title="Planes"
+        blurb="Planes de entrenamiento personalizados con IA y guías técnicas de las 8 estaciones."
+      />
+    );
+  };
+
+  MX.Logros = function Logros() {
+    return (
+      <Stub
+        icon={MX.ui.icons.medal}
+        title="Logros"
+        blurb="El medallero coleccionable: medallas por ciudad, hazañas y tarjeta compartible."
+      />
+    );
+  };
+})(window.MX);
+
+    </script>
+
+    <!-- src/components/AppShell.jsx -->
+    <script type="text/babel" data-presets="react">
+/* global window */
+// AppShell: header (brand + streak + actions) and bottom tab navigation.
+window.MX = window.MX || {};
+
+(function (MX) {
+  const React = window.React;
+  const { useState } = React;
+
+  const TABS = [
+    { key: "eventos", label: "Eventos", icon: () => MX.ui.icons.pin, Comp: () => MX.Eventos },
+    { key: "comunidad", label: "Comunidad", icon: () => MX.ui.icons.users, Comp: () => MX.Comunidad },
+    { key: "ranking", label: "Ranking", icon: () => MX.ui.icons.trophy, Comp: () => MX.Ranking },
+    { key: "planes", label: "Planes", icon: () => MX.ui.icons.plan, Comp: () => MX.Planes },
+    { key: "logros", label: "Logros", icon: () => MX.ui.icons.medal, Comp: () => MX.Logros },
+  ];
+
+  function Header({ title, streak }) {
+    return (
+      <header className="shrink-0 flex items-center justify-between px-4 py-3 bg-bg border-b border-card-border">
+        <div className="flex items-center gap-2.5">
+          <MX.ui.Logo size={30} />
+          <div className="leading-none">
+            <div className="font-condensed font-semibold text-[10px] tracking-[0.35em] text-gray-400 uppercase">
+              MyRox
+            </div>
+            <div className="font-condensed font-extrabold text-xl tracking-wide uppercase -mt-0.5">
+              {title}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {/* Streak (always visible per engagement spec) */}
+          <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-card border border-card-border">
+            <MX.ui.icons.flame size={16} />
+            <span className="font-condensed font-bold text-sm">{streak}</span>
+          </div>
+          {/* Notifications */}
+          <MX.ui.Ripple className="relative w-10 h-10 rounded-full bg-card border border-card-border flex items-center justify-center text-gray-200">
+            <MX.ui.icons.bell size={18} />
+            <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-danger" />
+          </MX.ui.Ripple>
+          {/* Avatar */}
+          <MX.ui.Ripple className="w-10 h-10 rounded-full bg-primary flex items-center justify-center font-condensed font-bold text-sm">
+            MR
+          </MX.ui.Ripple>
+        </div>
+      </header>
+    );
+  }
+
+  function TabBar({ active, onChange }) {
+    return (
+      <nav className="shrink-0 flex items-stretch bg-bg border-t border-card-border pb-[env(safe-area-inset-bottom)]">
+        {TABS.map((t) => {
+          const Icon = t.icon();
+          const on = active === t.key;
+          return (
+            <MX.ui.Ripple
+              key={t.key}
+              onClick={() => onChange(t.key)}
+              className={
+                "flex-1 flex flex-col items-center justify-center gap-1 py-2.5 rounded-none " +
+                (on ? "text-primary" : "text-gray-500")
+              }
+            >
+              <Icon size={22} strokeWidth={on ? 2.4 : 2} />
+              <span className="font-condensed font-semibold text-[11px] tracking-wide uppercase">
+                {t.label}
+              </span>
+            </MX.ui.Ripple>
+          );
+        })}
+      </nav>
+    );
+  }
+
+  MX.AppShell = function AppShell() {
+    const [active, setActive] = useState("eventos");
+    const tab = TABS.find((t) => t.key === active);
+    const ActiveComp = tab.Comp();
+
+    return (
+      <div className="app-frame h-[100dvh] flex flex-col">
+        <Header title={tab.label} streak={12} />
+        <main className="flex-1 overflow-y-auto no-scrollbar">
+          {ActiveComp ? <ActiveComp /> : null}
+        </main>
+        <TabBar active={active} onChange={setActive} />
+      </div>
+    );
+  };
+})(window.MX);
+
+    </script>
+
+    <!-- src/main.jsx -->
+    <script type="text/babel" data-presets="react">
+/* global window */
+// Mount the MyRox app.
+(function () {
+  const React = window.React;
+  const ReactDOM = window.ReactDOM;
+  const MX = window.MX;
+
+  function App() {
+    return <MX.AppShell />;
+  }
+
+  const root = ReactDOM.createRoot(document.getElementById("root"));
+  root.render(<App />);
+})();
+
+    </script>
+  </body>
+</html>

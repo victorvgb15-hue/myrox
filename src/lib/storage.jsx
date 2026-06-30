@@ -41,7 +41,7 @@ window.MX = window.MX || {};
     const { useState, useCallback } = window.React;
     const [value, setValue] = useState(() => {
       const v = storage.get(key, undefined);
-      return v === undefined ? initial : v;
+      return v == null ? initial : v;
     });
     const update = useCallback(
       (next) => {
@@ -58,13 +58,15 @@ window.MX = window.MX || {};
 
   // ---- Agenda (saved races) helpers ----
   MX.useAgenda = function () {
-    const [agenda, setAgenda] = MX.useStored("agenda", []);
+    const [stored, setAgenda] = MX.useStored("agenda", []);
+    const agenda = Array.isArray(stored) ? stored : [];
     const toggle = (eventId) =>
-      setAgenda((prev) =>
-        prev.includes(eventId)
-          ? prev.filter((id) => id !== eventId)
-          : [...prev, eventId]
-      );
+      setAgenda((prev) => {
+        const list = Array.isArray(prev) ? prev : [];
+        return list.includes(eventId)
+          ? list.filter((id) => id !== eventId)
+          : [...list, eventId];
+      });
     const has = (eventId) => agenda.includes(eventId);
     return { agenda, toggle, has };
   };
