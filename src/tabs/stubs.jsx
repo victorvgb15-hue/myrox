@@ -20,16 +20,6 @@ window.MX = window.MX || {};
     );
   }
 
-  MX.Comunidad = function Comunidad() {
-    return (
-      <Stub
-        icon={MX.ui.icons.users}
-        title="Comunidad"
-        blurb="Feed de rendimiento, matching de partners para dobles y grupos por ciudad o gimnasio."
-      />
-    );
-  };
-
   MX.Ranking = function Ranking() {
     return (
       <Stub

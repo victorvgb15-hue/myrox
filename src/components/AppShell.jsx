@@ -14,7 +14,7 @@ window.MX = window.MX || {};
     { key: "logros", label: "Logros", icon: () => MX.ui.icons.medal, Comp: () => MX.Logros },
   ];
 
-  function Header({ title, streak }) {
+  function Header({ title, activeKey }) {
     return (
       <header className="shrink-0 flex items-center justify-between px-4 py-3 bg-bg border-b border-card-border">
         <div className="flex items-center gap-2.5">
@@ -30,11 +30,12 @@ window.MX = window.MX || {};
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Streak (always visible per engagement spec) */}
-          <div className="flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-card border border-card-border">
-            <MX.ui.icons.flame size={16} />
-            <span className="font-condensed font-bold text-sm">{streak}</span>
-          </div>
+          {/* Contextual create button (e.g. new post in Comunidad) */}
+          {activeKey === "comunidad" && (
+            <MX.ui.Ripple className="w-10 h-10 rounded-full bg-accent flex items-center justify-center text-white">
+              <MX.ui.icons.plus size={20} />
+            </MX.ui.Ripple>
+          )}
           {/* Notifications */}
           <MX.ui.Ripple className="relative w-10 h-10 rounded-full bg-card border border-card-border flex items-center justify-center text-gray-200">
             <MX.ui.icons.bell size={18} />
@@ -61,7 +62,7 @@ window.MX = window.MX || {};
               onClick={() => onChange(t.key)}
               className={
                 "flex-1 flex flex-col items-center justify-center gap-1 py-2.5 rounded-none " +
-                (on ? "text-primary" : "text-gray-500")
+                (on ? "text-accent" : "text-gray-500")
               }
             >
               <Icon size={22} strokeWidth={on ? 2.4 : 2} />
@@ -82,7 +83,7 @@ window.MX = window.MX || {};
 
     return (
       <div className="app-frame h-[100dvh] flex flex-col">
-        <Header title={tab.label} streak={12} />
+        <Header title={tab.label} activeKey={active} />
         <main className="flex-1 overflow-y-auto no-scrollbar">
           {ActiveComp ? <ActiveComp /> : null}
         </main>

@@ -271,3 +271,138 @@ window.MX = window.MX || {};
     return Math.round((d - now) / 86400000);
   };
 })(window.MX);
+
+
+/* ===== Community data (Comunidad tab) ===== */
+(function (MX) {
+  const photo = (q, i = 1) =>
+    `https://loremflickr.com/600/600/${encodeURIComponent(q)}?lock=${i}`;
+
+  // Feed posts. Optional `result` (race + medal) and `diet` cards.
+  MX.POSTS = [
+    {
+      id: "p1",
+      author: { name: "Alex Ruiz", club: "HYROX London" },
+      time: "hace 3 h",
+      text:
+        "Cerré London en 1h 12' — mi mejor pacing hasta ahora. La clave: no acelerar en el primer ski erg. La cabeza es el músculo más importante.",
+      images: [photo("weightlifting,gym", 11), photo("running,athlete", 12), photo("gym,fitness", 13)],
+      result: { metal: "oro", time: "1:12:04", race: "HYROX London" },
+      diet: null,
+      kudos: 128,
+      comments: 14,
+    },
+    {
+      id: "p2",
+      author: { name: "Marta Gil", club: "HYROX Madrid" },
+      time: "hace 6 h",
+      text:
+        "Dieta de la semana de carrera que mejor me ha funcionado: carga de carbohidratos progresiva los 3 días previos y nada nuevo el día D. ¿Vosotros qué tomáis?",
+      images: [],
+      result: null,
+      diet: {
+        title: "Dieta pre-carrera",
+        items: ["Avena + plátano (D-1)", "Arroz + pollo (cena)", "Café + gel (90' antes)"],
+      },
+      kudos: 73,
+      comments: 21,
+    },
+    {
+      id: "p3",
+      author: { name: "Dani Soler", club: "HYROX Valencia" },
+      time: "hace 1 d",
+      text: "Primer sub-90 conseguido en Valencia 💪 Gracias al grupo por los simulacros de los domingos.",
+      images: [photo("fitness,competition", 21), photo("sport,gym", 22)],
+      result: { metal: "plata", time: "1:28:40", race: "HYROX Valencia" },
+      diet: null,
+      kudos: 204,
+      comments: 33,
+    },
+  ];
+
+  // Partner matching stack (doubles).
+  MX.PARTNERS = [
+    {
+      id: "pt1",
+      name: "Carlos M.",
+      city: "Madrid",
+      age: 31,
+      photo: photo("athlete,man", 31),
+      compat: 92,
+      category: "Pro",
+      time: "1:05:20",
+      races: 7,
+      reasons: ["Mismo ritmo de carrera", "Disponible fines de semana", "Objetivo similar"],
+      feats: ["Sub-70", "Finisher Mundial"],
+      goal: "Bajar de 1h05 en dobles",
+    },
+    {
+      id: "pt2",
+      name: "Laura V.",
+      city: "Madrid",
+      age: 28,
+      photo: photo("athlete,woman", 32),
+      compat: 86,
+      category: "Open",
+      time: "1:18:10",
+      races: 4,
+      reasons: ["Entrena en tu zona", "Mismo box", "Constancia alta"],
+      feats: ["Primer HYROX", "Sub-90"],
+      goal: "Primer podio por edad",
+    },
+    {
+      id: "pt3",
+      name: "Iván P.",
+      city: "Getafe",
+      age: 35,
+      photo: photo("runner,man", 33),
+      compat: 79,
+      category: "Masters 40+",
+      time: "1:11:45",
+      races: 9,
+      reasons: ["Mucha experiencia", "Fuerte en estaciones", "Flexible de horarios"],
+      feats: ["Sub-70", "Clasificación Mundial"],
+      goal: "Clasificar a Majors",
+    },
+  ];
+
+  // City / gym groups.
+  MX.GROUPS = [
+    {
+      id: "g1",
+      name: "HYROX Madrid Crew",
+      type: "Ciudad",
+      city: "Madrid",
+      members: 1240,
+      you: true,
+      challenge: "Reto: 500 km acumulados",
+      progress: 0.68,
+    },
+    {
+      id: "g2",
+      name: "CrossBox Valencia",
+      type: "Gimnasio",
+      city: "Valencia",
+      members: 312,
+      you: false,
+      challenge: "Reto: 1.000 wall balls",
+      progress: 0.41,
+    },
+    {
+      id: "g3",
+      name: "Bilbao Hyroxers",
+      type: "Ciudad",
+      city: "Bilbao",
+      members: 487,
+      you: false,
+      challenge: "Reto vs. Madrid Crew",
+      progress: 0.55,
+    },
+  ];
+
+  MX.COMMUNITY_TABS = [
+    { key: "feed", label: "Feed" },
+    { key: "partners", label: "Partners" },
+    { key: "grupos", label: "Grupos" },
+  ];
+})(window.MX);

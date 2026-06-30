@@ -1,5 +1,5 @@
 /* global window */
-// Shared UI primitives: ripple button, brand logo, inline icon set.
+// Shared UI primitives: ripple button, brand logo, avatars, inline icon set.
 window.MX = window.MX || {};
 
 (function (MX) {
@@ -35,25 +35,57 @@ window.MX = window.MX || {};
   MX.ui = MX.ui || {};
   MX.ui.Ripple = Ripple;
 
-  // ---- Brand logo: hexagon with M ----
-  MX.ui.Logo = function Logo({ size = 28 }) {
+  // ---- Brand logo: angular twin-peak "M" mark ----
+  MX.ui.Logo = function Logo({ size = 30, color = "#fff" }) {
     return (
-      <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
+      <svg width={size} height={size} viewBox="0 0 100 100" fill="none" aria-label="MyRox">
         <path
-          d="M16 2l12 7v14l-12 7-12-7V9z"
-          fill="#0D0D0D"
-          stroke="#185FA5"
-          strokeWidth="2"
-        />
-        <path
-          d="M10 22V12l6 6 6-6v10"
-          stroke="#fff"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
+          d="M4 88 L26 12 L34 12 L50 52 L66 12 L74 12 L96 88 L80 88 L62 42 L50 70 L38 42 L20 88 Z"
+          fill={color}
         />
       </svg>
+    );
+  };
+
+  // ---- Deterministic avatar color from a name ----
+  const AVATAR_COLORS = ["#7C5CFC", "#185FA5", "#1D9E75", "#BA7517", "#E24B4A", "#0EA5E9"];
+  MX.avatarColor = function (name = "") {
+    const sum = name.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+    return AVATAR_COLORS[sum % AVATAR_COLORS.length];
+  };
+
+  // ---- Avatar (initials, or photo with fallback) ----
+  MX.ui.Avatar = function Avatar({ name = "", src, size = 40, color, className = "" }) {
+    const [ok, setOk] = React.useState(!!src);
+    const initials = name
+      .split(" ")
+      .map((w) => w[0])
+      .filter(Boolean)
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
+    const style = { width: size, height: size, fontSize: size * 0.38 };
+    if (src && ok) {
+      return (
+        <img
+          src={src}
+          alt={name}
+          onError={() => setOk(false)}
+          style={style}
+          className={"rounded-full object-cover " + className}
+        />
+      );
+    }
+    return (
+      <div
+        style={{ ...style, background: color || MX.avatarColor(name) }}
+        className={
+          "rounded-full flex items-center justify-center font-condensed font-bold text-white " +
+          className
+        }
+      >
+        {initials}
+      </div>
     );
   };
 
@@ -159,6 +191,46 @@ window.MX = window.MX || {};
         <path d="m6 6 12 12" />
       </>
     ),
+    search: I(
+      <>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m21 21-4.3-4.3" />
+      </>
+    ),
+    message: I(
+      <path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 0 1-.9-3.8A8.38 8.38 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z" />
+    ),
+    share: I(
+      <>
+        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+        <path d="M16 6l-4-4-4 4" />
+        <path d="M12 2v13" />
+      </>
+    ),
+    kudos: I(
+      <path d="M7 10v12M2 14l1-9 5 5h11a2 2 0 0 1 2 2l-1.5 7a2 2 0 0 1-2 1.5H7" />
+    ),
+    heart: I(
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z" />
+    ),
+    star: I(
+      <path d="M12 2l2.9 6.3 6.9.7-5.1 4.6 1.4 6.8L12 17.8 6 20.2l1.4-6.8L2.3 9l6.9-.7L12 2z" />,
+      { fill: "currentColor" }
+    ),
+    sliders: I(
+      <>
+        <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3" />
+        <path d="M1 14h6M9 8h6M17 16h6" />
+      </>
+    ),
+    fork: I(
+      <>
+        <path d="M3 2v7c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2V2" />
+        <path d="M6 2v20" />
+        <path d="M18 2v9a3 3 0 0 1-3 3v8" />
+        <path d="M18 2v9" />
+      </>
+    ),
   };
 
   // ---- Type badge pill ----
@@ -174,6 +246,25 @@ window.MX = window.MX || {};
         style={{ background: t.color, color: "#fff" }}
       >
         {t.badge}
+      </span>
+    );
+  };
+
+  // ---- Medal/result chip (ORO / PLATA / BRONCE) ----
+  const METALS = {
+    oro: { label: "ORO", bg: "#BA7517" },
+    plata: { label: "PLATA", bg: "#9CA3AF" },
+    bronce: { label: "BRONCE", bg: "#A65A2E" },
+  };
+  MX.ui.MetalChip = function MetalChip({ metal }) {
+    const m = METALS[metal];
+    if (!m) return null;
+    return (
+      <span
+        className="inline-flex items-center justify-center w-12 h-12 rounded-full font-condensed font-bold text-[11px] tracking-wide text-white shrink-0"
+        style={{ background: m.bg, boxShadow: `0 0 0 3px ${m.bg}33` }}
+      >
+        {m.label}
       </span>
     );
   };
