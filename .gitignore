@@ -1,0 +1,6 @@
+# OS / editor
+.DS_Store
+*.log
+
+# Local dev
+__pycache__/

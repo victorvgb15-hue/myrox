@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0D0D0D" />
+    <title>MyRox</title>
+
+    <!-- Fonts: Barlow Condensed (titles/numbers/badges) + Barlow (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Leaflet (map) -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+
+    <!-- Tailwind (Play CDN) + brand theme -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              bg: "#0D0D0D",
+              card: "#1A1A1A",
+              "card-border": "#2A2A2A",
+              primary: "#185FA5",
+              gold: "#BA7517",
+              success: "#1D9E75",
+              danger: "#E24B4A",
+              "evt-world": "#185FA5",
+              "evt-major": "#BA7517",
+              "evt-regional": "#1D9E75",
+              "evt-open": "#8B5CF6",
+            },
+            fontFamily: {
+              condensed: ['"Barlow Condensed"', "system-ui", "sans-serif"],
+              sans: ['"Barlow"', "system-ui", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body class="bg-bg text-white font-sans">
+    <div id="root"></div>
+
+    <!-- React + ReactDOM (UMD globals: React, ReactDOM) -->
+    <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+
+    <!-- Leaflet JS (global: L) -->
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+
+    <!-- Babel standalone: transpiles the JSX modules below in the browser -->
+    <script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+
+    <!-- App modules (classic scripts sharing window.MX namespace, loaded in order) -->
+    <script type="text/babel" data-presets="react" src="./src/lib/data.jsx"></script>
+    <script type="text/babel" data-presets="react" src="./src/lib/storage.jsx"></script>
+    <script type="text/babel" data-presets="react" src="./src/components/ui.jsx"></script>
+    <script type="text/babel" data-presets="react" src="./src/tabs/Eventos.jsx"></script>
+    <script type="text/babel" data-presets="react" src="./src/tabs/stubs.jsx"></script>
+    <script type="text/babel" data-presets="react" src="./src/components/AppShell.jsx"></script>
+    <script type="text/babel" data-presets="react" src="./src/main.jsx"></script>
+  </body>
+</html>

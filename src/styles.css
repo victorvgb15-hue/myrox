@@ -1,0 +1,158 @@
+/* ===== MyRox global styles ===== */
+:root {
+  color-scheme: dark;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: #0d0d0d;
+  font-family: "Barlow", system-ui, sans-serif;
+  overscroll-behavior-y: none;
+}
+
+/* App is mobile-first; center the ~screen-sized canvas on larger viewports */
+.app-frame {
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+  min-height: 100%;
+  background: #0d0d0d;
+}
+
+/* Hide scrollbars but keep scroll */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===== Microinteractions ===== */
+/* scale 0.94 on active for any element with .press */
+.press {
+  transition: transform 120ms ease, opacity 120ms ease, background-color 160ms ease;
+}
+.press:active {
+  transform: scale(0.94);
+}
+
+/* ripple container */
+.ripple {
+  position: relative;
+  overflow: hidden;
+}
+.ripple > .ripple-ink {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.35);
+  transform: scale(0);
+  animation: ripple-anim 0.6s ease-out;
+  pointer-events: none;
+}
+@keyframes ripple-anim {
+  to {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+/* ===== Leaflet dark tweaks ===== */
+.leaflet-container {
+  background: #0d0d0d;
+  font-family: "Barlow", system-ui, sans-serif;
+}
+.leaflet-control-zoom a {
+  background: #1a1a1a !important;
+  color: #fff !important;
+  border-color: #2a2a2a !important;
+}
+.leaflet-control-attribution {
+  background: rgba(13, 13, 13, 0.7) !important;
+  color: #6b7280 !important;
+}
+.leaflet-control-attribution a {
+  color: #9ca3af !important;
+}
+
+/* ===== Event pins (divIcon) ===== */
+.evt-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  color: #fff;
+  width: 30px;
+  height: 30px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+}
+.evt-pin.world {
+  background: #185fa5;
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+  border: none;
+  position: relative;
+}
+.evt-pin.world::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  background: rgba(24, 95, 165, 0.45);
+  z-index: -1;
+  animation: pin-glow 2s ease-in-out infinite;
+}
+@keyframes pin-glow {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.2;
+  }
+}
+.evt-pin.major {
+  background: #ba7517;
+  border-radius: 9999px;
+}
+.evt-pin.regional {
+  background: #1d9e75;
+  border-radius: 6px;
+  transform: rotate(45deg);
+}
+.evt-pin.regional > span {
+  transform: rotate(-45deg);
+}
+.evt-pin.open {
+  background: #8b5cf6;
+  border-radius: 9999px;
+}
+
+/* fade/slide helper */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-up {
+  animation: fade-up 0.3s ease-out both;
+}
